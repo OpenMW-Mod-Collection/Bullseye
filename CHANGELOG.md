@@ -1,5 +1,9 @@
 # Bullseye - Marksman Overhaul (OpenMW)
 
+## 1.3.9
+
+- Fixed attack raising an error if it came with no hit position data
+
 ## 1.3.8
 
 - Fixed a regression from the previous update: mod no longer crashes when no weapon is equipped while loading a save

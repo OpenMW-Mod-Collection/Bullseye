@@ -46,9 +46,10 @@ local function hitHandler(attack)
     local distance = (attack.attacker.position - self.position):length()
     local distMod = isThrown and 0 or getDistanceModifier(distance)
 
-    local headMod = (headshottable and HeadshotSuccessful(self, attack.hitPos))
-        and settingsDamageMult.headshotMultiplier
-        or 0
+    local headMod = 0
+    if attack.hitPos and headshottable and HeadshotSuccessful(self, attack.hitPos) then
+        headMod = settingsDamageMult.headshotMultiplier
+    end
 
     local damageModifier = settingsDamageMult.baseMult + distMod + headMod
     damageModifier = math.max(settingsDamageMult.minTotalMult, damageModifier)
