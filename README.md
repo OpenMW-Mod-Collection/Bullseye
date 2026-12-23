@@ -27,9 +27,14 @@ Archers should control the battlefield through positioning and distance, while w
 
 **Ammo Economy Rebalance**
 
-- Custom chance for ammunition to stick into the victim
-  - Bows / Crossbows - 25%
-  - Thrown weapons - 75%
+Custom chance for ammunition to stick into the victim:
+
+- Arrows / Bolts - 25%
+- Thrown weapons - 75%
+
+**~~Bullet~~ Arrow Time**
+
+When out of combat, aiming slows down time based on your Marksman skill/
 
 **AI Behavior** _(optional, requires [Arrow Stick](https://www.nexusmods.com/morrowind/mods/58299))_
 
@@ -63,7 +68,7 @@ A headshot counts if an actor is hit within the top 85% of their bounding box. N
 - Undead
 - Everyone else who is manually whitelisted
 
-The detection list is mostly dynamic, so some modded creatures might produce false positives from time to time. If you notice something missing, feel free to report it.
+The detection list is mostly dynamic, so some modded creatures might produce false positives from time to time. If you notice something off, make sure to report it to me.
 
 ## Compatibility
 
@@ -110,18 +115,20 @@ blacklisted_models:
 - [Arrow Stick](https://www.nexusmods.com/morrowind/mods/58299) by me and DaisyHasACat
 - [Sneak Fatigue Drain (OpenMW)](https://www.nexusmods.com/morrowind/mods/58433) by me
 - [Ammo Count HUD (OpenMW)](https://www.nexusmods.com/morrowind/mods/58307) by me
-- [Sneak is Good Now. -- OpenMW](https://www.nexusmods.com/morrowind/mods/58441) by Max Yari
-- [Crossbows Enhanced](https://www.nexusmods.com/morrowind/mods/48586) by Alaisiagae and WHReaper
 - [Smart Ammo for OpenMW-Lua](https://www.nexusmods.com/morrowind/mods/51274) by johnnyhostile
 - [Take Cover (OpenMW)](https://www.nexusmods.com/morrowind/mods/54976) by mym
 - [Cast onStrike Bow and Crossbow (openMW)](https://www.nexusmods.com/morrowind/mods/57329) by ComeBESNIER
 - [UNCALCULATED LEVELED CREATURES FIX AND YOU CAN ACTUALLY GET ENCHANTED ARROWS AFTER LEVEL 5](https://www.nexusmods.com/morrowind/mods/51717) by concit
 - [Enchanter's Quiver - Arrows and Projectiles Enchant Capacity](https://www.nexusmods.com/morrowind/mods/58121) by 6moonless
-- [Hawk3ye - OpenMW Zooming](https://www.nexusmods.com/morrowind/mods/57125) by S3ctor / [Marksman's Eye](https://www.nexusmods.com/morrowind/mods/51141) by johnnyhostile / [Bow Aim Activate (OpenMW Lua)](https://www.nexusmods.com/morrowind/mods/52332) by Solthas
+- A zoom mod:
+  - [Hawk3ye - OpenMW Zooming](https://www.nexusmods.com/morrowind/mods/57125) by S3ctor - Simple keybind, can be activated at any time (author's choice)
+  - [Marksman's Eye](https://www.nexusmods.com/morrowind/mods/51141) by johnnyhostile - Automatic, quest-locked, requires having a special ring to be equipped
+  - [Bow Aim Activate (OpenMW Lua)](https://www.nexusmods.com/morrowind/mods/52332) by Solthas - Simple keybind, scales with Marksman skill, can be activated only while holding a marksman weapon
 
 ## Credits
 
 **Sosnoviy Bor** - Author  
+**Arrean** - Code contribution (Marksman Focus)  
 **DaisyHasACat** - Logic behind headshots and initial inspiration ([Ranged Headshot](https://modding-openmw.gitlab.io/ranged-headshot/))  
 **Axemagister** - Inspiration ([N'wah Shooter](https://www.nexusmods.com/morrowind/mods/49657))  
 **Merlord** - Inspiration ([Realistic Archery](https://www.nexusmods.com/morrowind/mods/51473))  

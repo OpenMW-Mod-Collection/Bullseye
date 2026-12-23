@@ -1,4 +1,4 @@
----@diagnostic disable: param-type-mismatch
+---@omw-context global
 local world = require("openmw.world")
 local types = require("openmw.types")
 local storage = require("openmw.storage")
@@ -22,7 +22,6 @@ end
 
 local function retrieveAmmo(eventData)
     local ammoItem = world.createObject(eventData.itemRecordId, 1)
-    ---@diagnostic disable-next-line: discard-returns
     ammoItem:moveInto(eventData.actor)
 end
 
@@ -38,14 +37,14 @@ local function arrowLanded(eventData)
                 or not actor:isValid()
                 or types.Player.objectIsInstance(actor)
                 -- https://en.uesp.net/wiki/Morrowind:NPCs#Fight
-                or actor.type.stats.ai.fight(actor).modified < 83) then
+                or actor.type.stats.ai.fight(actor).modified < 83)
+        then
             actor:sendEvent("StartAIPackage", { type = "Combat", target = eventData.actor })
         end
     end
 end
 
 local function changeTimeScaleForFocus(scale)
-    if not scale then return end
     world.setSimulationTimeScale(scale)
 end
 

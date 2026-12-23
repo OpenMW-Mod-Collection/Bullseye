@@ -1,5 +1,14 @@
 # Bullseye - Marksman Overhaul (OpenMW)
 
+## 1.4
+
+- Added Bullet Time feature (thx Arrean)
+- Removed all GOTOs from the code (thx Arrean)
+- Got rid of .omwaddon
+- Moved most GMST changes to the settings
+- Reworked marksman weapon fatigue drain calculation: bows and crossbows are based on the weapon's max damage and thrown weapons are based on their weight
+- Updated the settings page with new renderers
+
 ## 1.3.9
 
 - Fixed attack raising an error if it came with no hit position data

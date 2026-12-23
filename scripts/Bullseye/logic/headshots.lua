@@ -1,3 +1,4 @@
+---@omw-context local
 function HeadshotSuccessful(victim, attackPos)
     local headShotLevel = .85
 

@@ -1,4 +1,4 @@
----@diagnostic disable: param-type-mismatch
+---@omw-context local
 local I = require("openmw.interfaces")
 local types = require("openmw.types")
 local self = require("openmw.self")

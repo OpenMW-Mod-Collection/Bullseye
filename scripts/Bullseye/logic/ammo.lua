@@ -1,4 +1,5 @@
----@diagnostic disable: param-type-mismatch
+---@diagnostic disable: need-check-nil
+---@omw-context player
 local core = require("openmw.core")
 local I = require("openmw.interfaces")
 local self = require("openmw.self")

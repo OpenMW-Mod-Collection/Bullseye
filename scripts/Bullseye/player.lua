@@ -1,4 +1,5 @@
----@diagnostic disable: param-type-mismatch
+---@diagnostic disable: undefined-field
+---@omw-context player
 local self = require("openmw.self")
 local I = require("openmw.interfaces")
 local time = require("openmw_aux.time")

@@ -1,3 +1,4 @@
+---@omw-context global
 -- YAML file schema (all fields optional):
 --
 --   whitelisted_models:       # lowercase mesh stem names
@@ -9,7 +10,6 @@
 local types = require("openmw.types")
 local vfs = require("openmw.vfs")
 local markup = require("openmw.markup")
-require("scripts.Bullseye.utils.utils") -- provides ExtractFileName()
 
 -- ──────────────────────────────────────────────────────────────────────────────
 -- Config loading
@@ -24,6 +24,10 @@ local whitelistedCreatureTypes = {
 }
 local whitelistedModels = {} -- [lowercase stem] = true
 local blacklistedModels = {} -- [lowercase stem] = true
+
+local function extractFileName(path)
+    return path:match("([^/\\]+)%.%w+$")
+end
 
 local function loadConfig()
     local loaded = 0
@@ -73,7 +77,7 @@ function Headshottable(actor)
         return true
     end
 
-    local stem = ExtractFileName(victimRecord.model):lower()
+    local stem = extractFileName(victimRecord.model):lower()
 
     if blacklistedModels[stem] then
         return false
