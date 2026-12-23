@@ -2,10 +2,12 @@
 local self = require("openmw.self")
 local I = require("openmw.interfaces")
 local time = require("openmw_aux.time")
+local core = require('openmw.core')
 local storage = require("openmw.storage")
 local ambient = require("openmw.ambient")
 local types = require("openmw.types")
 local async = require("openmw.async")
+local util = require("openmw.util")
 
 require("scripts.Bullseye.logic.ammo")
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
@@ -13,6 +15,7 @@ local settingsCache = require("scripts.Bullseye.utils.settingsCache")
 local settingsStats = settingsCache.new(storage.globalSection("SettingsBullseye_playerStats"), async)
 local settingsFatigue = settingsCache.new(storage.globalSection("SettingsBullseye_fatigue"), async)
 local settingsDamageMult = settingsCache.new(storage.globalSection("SettingsBullseye_damageMult"), async)
+local settingsMarksmanFocus = settingsCache.new(storage.globalSection("SettingsBullseye_marksmanFocus"), async)
 
 local movementStatuses = {
     idling   = "idling",
@@ -33,6 +36,12 @@ local fatigueRates = {
     crossbow       = "crossbowFatigueDrainRate",
     thrown         = "thrownFatigueDrainRate",
 }
+
+local focusState = {
+    lastNormalTimeScale = nil,
+    focusActive = false
+}
+
 local marksman = self.type.stats.skills.marksman(self)
 local fatigue = self.type.stats.dynamic.fatigue(self)
 
@@ -99,6 +108,29 @@ local function drainFatigue(dt, amount)
     fatigue.current = math.max(0, drain)
 end
 
+
+local function tryStartFocusState()
+    if settingsMarksmanFocus.marksmanFocusEnabled then
+        if not focusState.focusActive then
+            focusState.lastNormalTimeScale = core.getSimulationTimeScale()
+            local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.marksmanFocusMinTimescale) * (marksman.modified/100))
+            local focusTimeScale = util.clamp(uncappedTimescale,settingsMarksmanFocus.marksmanFocusMinTimescale, focusState.lastNormalTimeScale)
+            focusState.lastFocusTimeScale = focusTimeScale
+            focusState.focusActive = true
+            core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
+        end
+    end
+end
+
+local function tryEndFocusState()
+    if focusState.focusActive then
+        local restore = focusState.lastNormalTimeScale or 1
+        focusState.focusActive = false
+        core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", restore)
+    end
+end
+
+
 -- +-----------------+
 -- | Engine Handlers |
 -- +-----------------+
@@ -149,6 +181,7 @@ local function onSave()
         currMovementStatus = currMovementStatus,
         targetMovementDamage = targetMovementDamage,
         lastDamageMult = lastDamageMult,
+        focusState = focusState,
     }
 end
 
@@ -158,6 +191,10 @@ local function onLoad(data)
     currMovementStatus = data.currMovementStatus or currMovementStatus
     targetMovementDamage = data.targetMovementDamage or targetMovementDamage
     lastDamageMult = data.lastDamageMult or lastDamageMult
+    focusState = focusState
+    if focusState.focusActive then
+        tryEndFocusState()
+    end
 end
 
 -- +----------------+
@@ -183,6 +220,7 @@ local bowstringHeldTooLongCallback = time.registerTimerCallback(
     end
 )
 
+
 -- +------------+
 -- | Interfaces |
 -- +------------+
@@ -190,6 +228,7 @@ local bowstringHeldTooLongCallback = time.registerTimerCallback(
 I.AnimationController.addTextKeyHandler("bowandarrow", function(_, key)
     if key == "shoot attach" then
         currentAnimState = animStates.bowDraw
+        tryStartFocusState()
     elseif key == "shoot max attack" then
         currentAnimState = animStates.bowHold
         bowHoldTimerId = bowHoldTimerId + 1
@@ -199,21 +238,33 @@ I.AnimationController.addTextKeyHandler("bowandarrow", function(_, key)
             bowstringHeldTooLongCallback,
             bowHoldTimerId
         )
+    elseif key == "shoot release" then
+        tryEndFocusState()
     elseif key == "shoot min hit" or key == "unequip start" then
+        tryEndFocusState()
         currentAnimState = nil
     end
 end)
 
 I.AnimationController.addTextKeyHandler("crossbow", function(_, key)
+    if key == "shoot start" then
+        tryStartFocusState()
+    end
     if key == "shoot release" then
+        tryEndFocusState()
         currentAnimState = animStates.crossbow
     elseif key == "shoot follow stop" then
         currentAnimState = nil
+        tryEndFocusState()
     end
 end)
 
 I.AnimationController.addTextKeyHandler("throwweapon", function(_, key)
+    if key == "shoot start" then
+        tryStartFocusState()
+    end
     if key == "shoot min hit" then
+        tryEndFocusState()
         currentAnimState = animStates.thrown
     elseif key == "shoot follow stop" then
         currentAnimState = nil

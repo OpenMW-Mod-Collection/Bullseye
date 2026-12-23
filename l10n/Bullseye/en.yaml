@@ -89,3 +89,13 @@ nearHitAggroEnabled_name: NPCs React to Near Hits
 nearHitAggroEnabled_desc: If the arrow lands near a hostile NPC (fight value >= 70), they will start combat with you.
 aggroDistance_name: Near Hit Distance
 aggroDistance_desc: Distance from the actor within which a projectile impact counts as a near hit.
+
+
+marksmanFocus_groupName: "Marksman Focus"
+marksmanFocus_groupDesc: ""
+
+marksmanFocusEnabled_name: "Enable Marksman Focus"
+marksmanFocusEnabled_desc: "Slow down time proportionally to your marksman level when aiming a ranged attack."
+
+marksmanFocusMinTimescale_name: "Minimum focus time speed"
+marksmanFocusMinTimescale_desc: "Slowest time speed possible with maxxed out marksman skill. Min: 0.1, Max: 0.9. Defalt: 0.5"
