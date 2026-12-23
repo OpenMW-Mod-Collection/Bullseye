@@ -115,7 +115,6 @@ local function tryStartFocusState()
             focusState.lastNormalTimeScale = core.getSimulationTimeScale()
             local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.marksmanFocusMinTimescale) * (marksman.modified/100))
             local focusTimeScale = util.clamp(uncappedTimescale,settingsMarksmanFocus.marksmanFocusMinTimescale, focusState.lastNormalTimeScale)
-            focusState.lastFocusTimeScale = focusTimeScale
             focusState.focusActive = true
             core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
         end
@@ -191,7 +190,7 @@ local function onLoad(data)
     currMovementStatus = data.currMovementStatus or currMovementStatus
     targetMovementDamage = data.targetMovementDamage or targetMovementDamage
     lastDamageMult = data.lastDamageMult or lastDamageMult
-    focusState = focusState
+    focusState = data.focusState or focusState
     if focusState.focusActive then
         tryEndFocusState()
     end
