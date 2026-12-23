@@ -7,7 +7,7 @@ I.Settings.registerGroup {
     name = 'playerStats_groupName',
     description = 'playerStats_groupDesc',
     permanentStorage = true,
-    order  = 1,
+    order  = 0,
     settings = {
         {
             key = 'movementDebuff',
@@ -22,6 +22,34 @@ I.Settings.registerGroup {
             description = 'sneakBuff_desc',
             renderer = 'number',
             default = 10,
+        },
+    }
+}
+
+I.Settings.registerGroup {
+    key = 'SettingsBullseye_marksmanFocus',
+    page = 'Bullseye',
+    l10n = 'Bullseye',
+    name = 'marksmanFocus_groupName',
+    description = "marksmanFocus_groupDesc",
+    permanentStorage = true,
+    order = 1,
+    settings = {
+        {
+            key = 'marksmanFocusEnabled',
+            name = 'marksmanFocusEnabled_name',
+            description = 'marksmanFocusEnabled_desc',
+            renderer = 'checkbox',
+            default = true,
+        },
+        {
+            key  = 'marksmanFocusMinTimescale',
+            name = 'marksmanFocusMinTimescale_name',
+            description = 'marksmanFocusMinTimescale_desc',
+            renderer = 'number',
+            default = 0.5,
+            min = 0.1,
+            max = 0.9
         },
     }
 }
@@ -228,3 +256,4 @@ I.Settings.registerGroup {
         },
     }
 }
+

@@ -33,20 +33,20 @@ local function arrowLanded(eventData)
     local arrowPos = eventData.position
     for _, actor in ipairs(world.activeActors) do
         local distance = (actor.position - arrowPos):length()
-        if distance > settingsNearHit.aggroDistance
-            or actor.type.isDead(actor)
-            or not actor:isValid()
-            or types.Player.objectIsInstance(actor)
-            -- https://en.uesp.net/wiki/Morrowind:NPCs#Fight
-            or actor.type.stats.ai.fight(actor).modified < 83
-        then
-            goto continue
+        if not (distance > settingsNearHit.aggroDistance
+                or actor.type.isDead(actor)
+                or not actor:isValid()
+                or types.Player.objectIsInstance(actor)
+                -- https://en.uesp.net/wiki/Morrowind:NPCs#Fight
+                or actor.type.stats.ai.fight(actor).modified < 83) then
+            actor:sendEvent("StartAIPackage", { type = "Combat", target = eventData.actor })
         end
-
-        actor:sendEvent("StartAIPackage", { type = "Combat", target = eventData.actor })
-
-        ::continue::
     end
+end
+
+local function changeTimeScaleForFocus(scale)
+    if not scale then return end
+    world.setSimulationTimeScale(scale)
 end
 
 return {
@@ -57,5 +57,6 @@ return {
         Bullseye_retrieveAmmo = retrieveAmmo,
         -- requires Arrow Stick mod to work
         ArrowStick_PlaceNewArrow = arrowLanded,
+        Bullseye_changeTimeScaleForFocus = changeTimeScaleForFocus,
     }
 }
