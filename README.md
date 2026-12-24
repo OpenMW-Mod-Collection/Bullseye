@@ -76,11 +76,9 @@ Safe to install, update, or delete mid-playthrough.
 
 Compatible with any mods.
 
-If there is a mod in your modlist that affects the `fProjectileThrownStoreChance` GMST, `BullseyeGMSTs.omwaddon` needs to be loaded after it. While it is not critical, you might experience ammo duplication in corpses. TL;DR: load `BullseyeGMSTs.omwaddon` after any combat-affecting mods or simply last.
-
 ### Load order
 
-Mods which need to be loaded after Bullseye:
+Load after Bullseye:
 
 - [N'garde](https://www.nexusmods.com/morrowind/mods/58658) by MrArrean
 
@@ -88,7 +86,6 @@ Mods which need to be loaded after Bullseye:
 
 - [Headshots](https://www.nexusmods.com/morrowind/mods/57406) by me - Already implemented here
 - [Sneak Attack Buff (OpenMW Lua)](https://www.nexusmods.com/morrowind/mods/52352) by Solthas - Bullseye penalizes for bowstring holding and SAB rewards. Though, it can be changed in settings
-- [Projectile Overhaul - Modular](https://www.nexusmods.com/morrowind/mods/43195) by Mr.Magic - "Faster Projectiles" and "Recovery Chance" modules will override the GMST changes made by Bullseye if loaded after the Bullseye. Same goes for the merged version
 
 ### Requirements
 
@@ -99,16 +96,7 @@ Mods which need to be loaded after Bullseye:
 - [Tamriel_Data](https://www.nexusmods.com/morrowind/mods/44537) by PTR Team
 - [OAAB_Data](https://www.nexusmods.com/morrowind/mods/49042) by OAAB_Data Team
 
-Headshot black- and whitelists can be expanded by creating new .yaml files in `scripts/Bullseye/config`. Here's a schema example:
-
-```yaml
-# all fields are optional
-whitelisted_models:
-  - pc_minotaur_01
-  - pc_minotaur_02
-blacklisted_models:
-  - tr_skeleton_headless
-```
+Headshot black- and whitelists can be expanded by creating new .yaml files in `scripts/Bullseye/headshotConfig`. For details check any .yaml that comes with the mod.
 
 ### Recommendations
 

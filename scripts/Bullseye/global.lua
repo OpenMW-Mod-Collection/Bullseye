@@ -30,14 +30,14 @@ local function arrowLanded(eventData)
     if not aggroEnabled then return end
 
     local arrowPos = eventData.position
+    local aggroDistance = settingsNearHit.aggroDistance
     for _, actor in ipairs(world.activeActors) do
-        local distance = (actor.position - arrowPos):length()
-        if not (distance > settingsNearHit.aggroDistance
-                or actor.type.isDead(actor)
-                or not actor:isValid()
-                or types.Player.objectIsInstance(actor)
-                -- https://en.uesp.net/wiki/Morrowind:NPCs#Fight
-                or actor.type.stats.ai.fight(actor).modified < 83)
+        if actor:isValid()
+            and not types.Player.objectIsInstance(actor)
+            and not actor.type.isDead(actor)
+            -- https://en.uesp.net/wiki/Morrowind:NPCs#Fight
+            and actor.type.stats.ai.fight(actor).modified >= 83
+            and (actor.position - arrowPos):length() <= aggroDistance
         then
             actor:sendEvent("StartAIPackage", { type = "Combat", target = eventData.actor })
         end

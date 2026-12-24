@@ -5,7 +5,7 @@ local self = require("openmw.self")
 local storage = require("openmw.storage")
 local async = require("openmw.async")
 
-local AmmoHandler = require("scripts.Bullseye.logic.ammo").AmmoHandler
+local ammo = require("scripts.Bullseye.logic.ammo")
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
 
 local settingsDamageMult = settingsCache.new(storage.globalSection("SettingsBullseye_damageMult"), async)
@@ -67,9 +67,7 @@ local function hitHandler(attack)
         return
     end
 
-    local isThrown = attack.weapon.id == "@0x0"
-        -- HOW THE FUCK
-        or types.Weapon.records[attack.weapon.recordId].type == types.Weapon.TYPE.MarksmanThrown
+    local isThrown = ammo.isThrownWeapon(attack)
     local distance = (attack.attacker.position - self.position):length()
     local distMod = isThrown and 0 or getDistanceModifier(distance)
 
@@ -108,7 +106,7 @@ local function hitHandler(attack)
     attack.attacker:sendEvent("Bullseye_hit", damageModifier)
 end
 
-I.Combat.addOnHitHandler(AmmoHandler)
+I.Combat.addOnHitHandler(ammo.AmmoHandler)
 I.Combat.addOnHitHandler(hitHandler)
 
 return {

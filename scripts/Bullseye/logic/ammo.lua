@@ -13,6 +13,15 @@ local settingsAmmoRetrieval = settingsCache.new(storage.globalSection("SettingsB
 
 local M = {}
 
+function M.isThrownWeapon(attack)
+    if not attack.weapon then
+        return false
+    end
+
+    local weaponRecord = types.Weapon.record(attack.weapon.recordId)
+    return weaponRecord ~= nil and weaponRecord.type == types.Weapon.TYPE.MarksmanThrown
+end
+
 function M.AmmoHandler(attack)
     if not attack.successful
         or attack.sourceType ~= I.Combat.ATTACK_SOURCE_TYPES.Ranged
@@ -21,9 +30,7 @@ function M.AmmoHandler(attack)
         return
     end
 
-    local isThrown = attack.weapon.id == "@0x0"
-        -- HOW THE FUCK
-        or attack.weapon.type.records[attack.weapon.recordId].type == attack.weapon.type.TYPE.MarksmanThrown
+    local isThrown = M.isThrownWeapon(attack)
     local itemRecordId = isThrown and attack.weapon.recordId or attack.ammo
     if not itemRecordId then
         return

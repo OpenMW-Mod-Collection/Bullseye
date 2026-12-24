@@ -38,7 +38,10 @@ local fatigueRates = {
     crossbow       = { 'crossbowFatigue', 'reloadRate' },
     thrown         = { 'thrownFatigue', 'throwRate' },
 }
-
+local movementAffectedWeaponTypes = {
+    [types.Weapon.TYPE.MarksmanBow]      = true,
+    [types.Weapon.TYPE.MarksmanCrossbow] = true,
+}
 local focusPredicates = {
     focusMode_always = function() return true end,
     focusMode_outsideCombat = function() return not self.type.isInCombat(self) end,
@@ -53,7 +56,7 @@ local focusState = {
 local marksman = self.type.stats.skills.marksman(self)
 local fatigue = self.type.stats.dynamic.fatigue(self)
 
-local latestMovementStatus = movementStatuses.idling
+local lastMovementStatus = movementStatuses.idling
 local currMovementStatus = movementStatuses.idling
 local currentAnimState = nil
 local bowHoldTimerId = 0
@@ -64,6 +67,7 @@ local lastWeaponType = lastWeapon
     and types.Weapon.objectIsInstance(lastWeapon)
     and lastWeapon.type.records[lastWeapon.recordId].type
 local combatTracker = CombatTracker.new()
+local skillUseHit = I.SkillProgression.SKILL_USE_TYPES.Weapon_SuccessfulHit
 
 local movementEffect = {
     [movementStatuses.idling] = function() end,
@@ -77,9 +81,9 @@ local movementEffect = {
             debuff = math.max(0, debuff)
         end
         local newTarget = math.max(0, targetMovementDamage + debuff * direction)
-        local actual         = newTarget - targetMovementDamage -- respects the clamp
+        local actual = newTarget - targetMovementDamage -- respects the clamp
         targetMovementDamage = newTarget
-        marksman.damage      = marksman.damage + actual
+        marksman.damage = marksman.damage + actual
     end,
 
     [movementStatuses.sneaking] = function(direction)
@@ -89,27 +93,21 @@ local movementEffect = {
     end,
 }
 
-local function updateCurrentMovementStatus(eqWeapon)
+local function updateCurrentMovementStatus(weaponType)
     local stance = self.type.getStance(self)
     local weaponStance = stance == self.type.STANCE.Weapon
-    if not weaponStance then
+    if not weaponStance or not movementAffectedWeaponTypes[weaponType] then
         currMovementStatus = movementStatuses.idling
         return
     end
 
-    local weaponType = eqWeapon.type.records[eqWeapon.recordId].type
-    local eqBow      = weaponType == eqWeapon.type.TYPE.MarksmanBow
-    local eqCrossbow = weaponType == eqWeapon.type.TYPE.MarksmanCrossbow
-    if not (eqBow or eqCrossbow) then
+    if self.controls.sneak then
+        currMovementStatus = movementStatuses.sneaking
+    elseif self.type.getCurrentSpeed(self) ~= 0 then
+        currMovementStatus = movementStatuses.moving
+    else
         currMovementStatus = movementStatuses.idling
-        return
     end
-
-    local isMoving     = self.type.getCurrentSpeed(self) ~= 0
-    local isSneaking   = self.controls.sneak
-    currMovementStatus = (isSneaking and movementStatuses.sneaking)
-        or (isMoving and movementStatuses.moving)
-        or movementStatuses.idling
 end
 
 local function drainFatigue(dt, amount)
@@ -125,7 +123,7 @@ local function tryStartFocusState()
 
     if not focusState.focusActive then
         focusState.lastNormalTimeScale = core.getSimulationTimeScale()
-        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.minFocusTimeScale / 100) * (marksman.modified/100))
+        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.minFocusTimeScale / 100) * (marksman.modified / 100))
         local focusTimeScale = util.clamp(
             uncappedTimescale,
             settingsMarksmanFocus.minFocusTimeScale / 100,
@@ -159,18 +157,18 @@ local function onUpdate(dt)
     local eqWeaponType = eqIsWeapon and eqWeapon.type.records[eqWeapon.recordId].type
 
     -- movement status stuff
-    if eqIsWeapon then
-        updateCurrentMovementStatus(eqWeapon)
+    if eqWeaponType then
+        updateCurrentMovementStatus(eqWeaponType)
     end
-    if latestMovementStatus ~= currMovementStatus then
-        movementEffect[latestMovementStatus](-1)
+    if lastMovementStatus ~= currMovementStatus then
+        movementEffect[lastMovementStatus](-1)
         movementEffect[currMovementStatus](1)
-        latestMovementStatus = currMovementStatus
+        lastMovementStatus = currMovementStatus
     end
 
+    -- no longer have crossbow equipped
     if eqIsWeapon and currentAnimState == animStates.crossbow then
-        local weaponType = eqWeapon.type.records[eqWeapon.recordId].type
-        if weaponType ~= types.Weapon.TYPE.MarksmanCrossbow then
+        if eqWeaponType ~= types.Weapon.TYPE.MarksmanCrossbow then
             currentAnimState = nil
         end
     end
@@ -179,6 +177,7 @@ local function onUpdate(dt)
     if eqWeaponType and eqWeaponType == lastWeaponType then
         local rate = fatigueRates[currentAnimState]
         if rate then
+            -- TODO: add weapon max damage or weight factor
             drainFatigue(dt, settingsFatigue[rate[1]][rate[2]])
         end
     else
@@ -189,7 +188,7 @@ end
 
 local function onSave()
     return {
-        latestMovementStatus = latestMovementStatus,
+        latestMovementStatus = lastMovementStatus,
         currMovementStatus = currMovementStatus,
         targetMovementDamage = targetMovementDamage,
         lastDamageMult = lastDamageMult,
@@ -199,7 +198,7 @@ end
 
 local function onLoad(data)
     if not data then return end
-    latestMovementStatus = data.latestMovementStatus or latestMovementStatus
+    lastMovementStatus = data.latestMovementStatus or lastMovementStatus
     currMovementStatus = data.currMovementStatus or currMovementStatus
     targetMovementDamage = data.targetMovementDamage or targetMovementDamage
     lastDamageMult = data.lastDamageMult or lastDamageMult
@@ -209,86 +208,67 @@ local function onLoad(data)
     end
 end
 
--- +----------------+
--- | Event Handlers |
--- +----------------+
+-- +------------+
+-- | Interfaces |
+-- +------------+
 
-local function playHeadshotSFX(volume)
-    ambient.playSound("critical damage", {
-        volume = volume
-    })
-end
+---@class AmimKeyAction
+---@field startFocus boolean?
+---@field endFocus boolean?
+---@field state string?
+---@field clearState boolean?
+---@field holdTimer boolean?
 
-local function updateSkillBoost(damageMult)
-    lastDamageMult = damageMult
-end
+---@type AmimKeyAction[]
+local animKeyActions = {
+    bowandarrow = {
+        ["shoot attach"]     = { startFocus = true, state = animStates.bowDraw },
+        ["shoot max attack"] = { state = animStates.bowHold, holdTimer = true },
+        ["shoot release"]    = { endFocus = true },
+        ["shoot min hit"]    = { endFocus = true, clearState = true },
+        ["unequip start"]    = { endFocus = true, clearState = true },
+    },
+    crossbow = {
+        ["shoot start"]       = { startFocus = true },
+        ["shoot release"]     = { endFocus = true, state = animStates.crossbow },
+        ["shoot follow stop"] = { endFocus = true, clearState = true },
+    },
+    throwweapon = {
+        ["shoot start"]       = { startFocus = true },
+        ["shoot min hit"]     = { endFocus = true, state = animStates.thrown },
+        ["shoot follow stop"] = { clearState = true },
+    },
+}
 
 local bowstringHeldTooLongCallback = time.registerTimerCallback(
     "bowstringHeldTooLong",
     function(currTimerId)
-        if bowHoldTimerId == currTimerId and currentAnimState == "bowHold" then
+        if bowHoldTimerId == currTimerId and currentAnimState == animStates.bowHold then
             currentAnimState = animStates.bowHoldTooLong
         end
     end
 )
 
+local function handleAnimTextKey(group, key)
+    local action = animKeyActions[group] and animKeyActions[group][key]
+    if not action then return end
 
--- +------------+
--- | Interfaces |
--- +------------+
-
-I.AnimationController.addTextKeyHandler("bowandarrow", function(_, key)
-    if key == "shoot attach" then
-        currentAnimState = animStates.bowDraw
-        tryStartFocusState()
-    elseif key == "shoot max attack" then
-        currentAnimState = animStates.bowHold
+    if action.startFocus then tryStartFocusState() end
+    if action.endFocus then tryEndFocusState() end
+    if action.state then currentAnimState = action.state end
+    if action.clearState then currentAnimState = nil end
+    if action.holdTimer then
         bowHoldTimerId = bowHoldTimerId + 1
-
         time.newSimulationTimer(
             settingsFatigue.bowFatigue.holdDelay,
             bowstringHeldTooLongCallback,
             bowHoldTimerId
         )
-    elseif key == "shoot release" then
-        tryEndFocusState()
-    elseif key == "shoot min hit" or key == "unequip start" then
-        tryEndFocusState()
-        currentAnimState = nil
     end
-end)
+end
 
-I.AnimationController.addTextKeyHandler("crossbow", function(_, key)
-    if key == "shoot start" then
-        tryStartFocusState()
-    end
-    if key == "shoot release" then
-        tryEndFocusState()
-        currentAnimState = animStates.crossbow
-    elseif key == "shoot follow stop" then
-        currentAnimState = nil
-        tryEndFocusState()
-    end
-end)
-
-I.AnimationController.addTextKeyHandler("throwweapon", function(_, key)
-    if key == "shoot start" then
-        tryStartFocusState()
-    end
-    if key == "shoot min hit" then
-        tryEndFocusState()
-        currentAnimState = animStates.thrown
-    elseif key == "shoot follow stop" then
-        currentAnimState = nil
-    end
-end)
-
-I.Combat.addOnHitHandler(AmmoHandler)
-
-I.SkillProgression.addSkillUsedHandler(function(skillID, options)
-    if skillID ~= "marksman"
-        or options.useType ~= I.SkillProgression.SKILL_USE_TYPES.Weapon_SuccessfulHit
-    then
+local function skillUsedHandler(skillID, options)
+    if skillID ~= "marksman" or options.useType ~= skillUseHit then
         return
     end
 
@@ -299,7 +279,13 @@ I.SkillProgression.addSkillUsedHandler(function(skillID, options)
             options.scale = options.scale + lastDamageMult
         end
     end
-end)
+end
+
+I.AnimationController.addTextKeyHandler("bowandarrow", handleAnimTextKey)
+I.AnimationController.addTextKeyHandler("crossbow", handleAnimTextKey)
+I.AnimationController.addTextKeyHandler("throwweapon", handleAnimTextKey)
+I.Combat.addOnHitHandler(AmmoHandler)
+I.SkillProgression.addSkillUsedHandler(skillUsedHandler)
 
 return {
     engineHandlers = {
@@ -309,7 +295,11 @@ return {
     },
     eventHandlers = {
         OMWMusicCombatTargetsChanged = combatTracker.onCombatTargetsChanged,
-        Bullseye_PlayHeadshotSFX = playHeadshotSFX,
-        Bullseye_hit = updateSkillBoost,
+        Bullseye_PlayHeadshotSFX = function(volume)
+            ambient.playSound("critical damage", { volume = volume })
+        end,
+        Bullseye_hit = function(damageMult)
+            lastDamageMult = damageMult
+        end,
     }
 }
