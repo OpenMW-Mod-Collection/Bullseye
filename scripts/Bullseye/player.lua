@@ -40,9 +40,9 @@ local fatigueRates = {
 }
 
 local focusPredicates = {
-    always = function() return true end,
-    outsideCombat = function() return not self.type.isInCombat(self) end,
-    disabled = function() return false end,
+    focusMode_always = function() return true end,
+    focusMode_outsideCombat = function() return not self.type.isInCombat(self) end,
+    focusMode_disabled = function() return false end,
 }
 
 local focusState = {
@@ -119,16 +119,16 @@ end
 
 
 local function tryStartFocusState()
-    if not focusPredicates[settingsMarksmanFocus.mfMode]() then
+    if not focusPredicates[settingsMarksmanFocus.focusMode]() then
         return
     end
 
     if not focusState.focusActive then
         focusState.lastNormalTimeScale = core.getSimulationTimeScale()
-        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.mfMinTimescale / 100) * (marksman.modified/100))
+        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.minFocusTimeScale / 100) * (marksman.modified/100))
         local focusTimeScale = util.clamp(
             uncappedTimescale,
-            settingsMarksmanFocus.mfMinTimescale / 100,
+            settingsMarksmanFocus.minFocusTimeScale / 100,
             focusState.lastNormalTimeScale
         )
         focusState.focusActive = true
@@ -292,7 +292,7 @@ I.SkillProgression.addSkillUsedHandler(function(skillID, options)
         return
     end
 
-    if settingsDamageMult.xpMod then
+    if settingsDamageMult.scaleXpWithMultiplier then
         if options.skillGain then
             options.skillGain = options.skillGain * lastDamageMult
         else

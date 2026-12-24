@@ -17,48 +17,46 @@ sneakBuff_desc: Marksman skill bonus applied while sneaking. Overrides the movem
 
 fatigue_groupName: Fatigue
 fatigue_groupDesc: |
-  Affects only the Player!
+  Affects only the player!
 
   Most of these animations last around 1 second. If you have a mod that scales their playback speed, you might want to adjust the rates accordingly.
 bowFatigue_name: Bow
-bowFatigue_desc: |
-  Draw and hold fatigue rates for bows.
-  Max Damage Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+bowFatigue_desc: Draw and hold fatigue rates for drawing and holding bowstrings.
 drawRate: Bow Draw (fatigue/sec)
 holdDelay: Bow Hold Delay (sec)
 holdRate: Bow Hold (fatigue/sec)
 maxDamageFactor: Max Damage Factor
 crossbowFatigue_name: Crossbow
-crossbowFatigue_desc: |
-  Reload fatigue rate for crossbows.
-  Max Damage Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+crossbowFatigue_desc: >
+  Reload fatigue rate for realoading crossbows.
+  Holding them doesn't drain any fatigue.
 reloadRate: Crossbow Reload (fatigue/sec)
 thrownFatigue_name: Thrown Weapons
-thrownFatigue_desc: |
-  Fatigue drained when throwing a throwing weapon.
-  Weapon Weight Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+thrownFatigue_desc: Fatigue drained when throwing a throwing weapon.
 throwRate: Throwing (fatigue/sec)
 weightFactor: Weapon Weight Factor
 
 damageMult_groupName: Damage Multiplier
 damageMult_groupDesc: |
-  Affects only the Player attacks!
+  Affects only the player's attacks!
 
   Final damage multiplier formula is as follows:
 
   BaseMult + DistanceMult + HeadshotMult
+
+  The result is clamped between the Total Multiplier Bounds Min and Max.
 baseMult_name: Base Multiplier
 distanceThresholds_name: Distance Thresholds
 distanceThresholds_desc: |
-  Distance below which the damage multiplier begins decreasing or increasing.
+  Distance below which the damage multiplier begins decreasing, and distance above which it begins increasing.
 
   For reference, the River Odai in Balmora is around 1000 units long.
-falloffDistance: Mult Falloff
-increaseDistance: Mult Increase
+falloffDistance: Falloff Start Distance
+increaseDistance: Increase Start Distance
 distanceRates_name: Distance Rates per 1000 Units
 distanceRates_desc: Multiplier change for every 1000 units below the falloff distance and beyond the increase distance.
-falloffRate: Mult Falloff
-increaseRate: Mult Increase
+falloffRate: Falloff per 1000 Units
+increaseRate: Increase per 1000 Units
 headshotMultiplier_name: Headshot Multiplier
 headshotMultiplier_desc: |
   Head is considered to be the top 85% of the actor bounding box.
@@ -75,8 +73,8 @@ totalMultBounds_name: Total Multiplier Bounds
 totalMultBounds_desc: Lower and upper limits applied to the final damage multiplier.
 maxTotalMult: Max
 minTotalMult: Min
-xpMod_name: Scale XP Gain with Damage Multiplier 
-xpMod_desc: |
+scaleXpWithMultiplier_name: Scale XP Gain with Damage Multiplier
+scaleXpWithMultiplier_desc: |
   If enabled, your damage multiplier will also scale Marksman XP gain by the same amount.
 
   For example: if the shot did 1.5x damage, it will grant you 1.5x Marksman XP.
@@ -101,20 +99,19 @@ retrieveEnchantedProjectiles_desc: In vanilla they cannot be retrieved.
 nearHit_groupName: Near Hit
 nearHit_groupDesc: Requires the Arrow Stick mod to be installed.
 nearHitAggroEnabled_name: NPCs React to Near Hits
-nearHitAggroEnabled_desc: If the arrow lands near a hostile NPC (fight value >= 70), they will start combat with you.
+nearHitAggroEnabled_desc: If the arrow lands near a hostile NPC, they will start combat with you.
 aggroDistance_name: Near Hit Distance
 aggroDistance_desc: Distance from the actor within which a projectile impact counts as a near hit.
 
 
-marksmanFocus_groupName: "Marksman Focus"
-marksmanFocus_groupDesc: ""
-mfMode_name: "Marksman Focus Mode"
-mfMode_desc: "Slow down time proportionally to your marksman level when aiming a ranged attack."
-always: "Always enabled"
-outsideCombat: "Only outside combat"
-disabled: "Disabled"
-mfMinTimescale_name: "Minimum Focus Time Speed"
-mfMinTimescale_desc: "Slowest time speed possible with maxxed out marksman skill."
+marksmanFocus_groupName: Marksman Focus
+marksmanFocus_groupDesc: Slow down time proportionally to your marksman level when aiming a ranged attack.
+focusMode_name: Marksman Focus Mode
+focusMode_always: Always enabled
+focusMode_outsideCombat: Only outside combat
+focusMode_disabled: Disabled
+minFocusTimeScale_name: Minimum Focus Time Speed
+minFocusTimeScale_desc: Slowest time speed possible with maxed out marksman skill.
 
 
 GMSTs_groupName: GMSTs
@@ -122,7 +119,9 @@ GMSTs_groupDesc: |
   Overrides for Morrowind's internal GaMe SeTtings.
 
   Changes will take effect after restarting the game.
-fProjectileMinSpeed_desc: Minimum arrow and bolt speed (units/sec). Vanilla is 400.
-fProjectileMaxSpeed_desc: Maximum arrow and bolt speed (units/sec). Vanilla is 3000.
-fThrownWeaponMinSpeed_desc: Minimum thrown weapon speed (units/sec). Vanilla is 300.
-fThrownWeaponMaxSpeed_desc: Maximum thrown weapon speed (units/sec). Vanilla is 1000.
+projectileSpeeds_name: Projectile Speed
+projectileSpeeds_desc: Arrow and bolt speed limits. Vanilla is 400 to 3000.
+thrownSpeeds_name: Thrown Weapon Speed
+thrownSpeeds_desc: Thrown weapon speed limits. Vanilla is 300 to 1000.
+minSpeed: Min Speed
+maxSpeed: Max Speed

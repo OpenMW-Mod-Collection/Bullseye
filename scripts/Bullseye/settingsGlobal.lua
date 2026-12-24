@@ -40,25 +40,24 @@ I.Settings.registerGroup {
     order = 1,
     settings = {
         {
-            key = 'mfMode',
-            name = 'mfMode_name',
-            description = 'mfMode_desc',
+            key = 'focusMode',
+            name = 'focusMode_name',
             renderer = 'SuperSelect4',
-            default = "outsideCombat",
+            default = "focusMode_outsideCombat",
             argument = {
                 items = {
-                    "always",
-                    "outsideCombat",
-                    "disabled"
+                    "focusMode_always",
+                    "focusMode_outsideCombat",
+                    "focusMode_disabled"
                 },
                 l10n = "Bullseye",
                 width = 200,
             }
         },
         {
-            key  = 'mfMinTimescale',
-            name = 'mfMinTimescale_name',
-            description = 'mfMinTimescale_desc',
+            key  = 'minFocusTimeScale',
+            name = 'minFocusTimeScale_name',
+            description = 'minFocusTimeScale_desc',
             renderer = 'SuperSlider7',
             default = 50,
             argument = {
@@ -224,9 +223,9 @@ I.Settings.registerGroup {
             },
         },
         {
-            key  = 'xpMod',
-            name = 'xpMod_name',
-            description = 'xpMod_desc',
+            key  = 'scaleXpWithMultiplier',
+            name = 'scaleXpWithMultiplier_name',
+            description = 'scaleXpWithMultiplier_desc',
             renderer = 'checkbox',
             default = true,
         },
@@ -306,32 +305,42 @@ I.Settings.registerGroup {
     order = 5,
     settings = {
         {
-            key  = 'fProjectileMinSpeed',
-            name = 'fProjectileMinSpeed',
-            description = "fProjectileMinSpeed_desc",
-            renderer = 'number',
-            default = 1000,
+            key = 'projectileSpeeds',
+            name = 'projectileSpeeds_name',
+            description = 'projectileSpeeds_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                minSpeed = 1000,
+                maxSpeed = 8000,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'minSpeed', 'maxSpeed' },
+                l10n = 'Bullseye',
+                min = {
+                    minSpeed = 0,
+                    maxSpeed = 0,
+                },
+            },
         },
         {
-            key  = 'fProjectileMaxSpeed',
-            name = 'fProjectileMaxSpeed',
-            description = "fProjectileMaxSpeed_desc",
-            renderer = 'number',
-            default = 8000,
-        },
-        {
-            key  = 'fThrownWeaponMinSpeed',
-            name = 'fThrownWeaponMinSpeed',
-            description = "fThrownWeaponMinSpeed_desc",
-            renderer = 'number',
-            default = 1000,
-        },
-        {
-            key  = 'fThrownWeaponMaxSpeed',
-            name = 'fThrownWeaponMaxSpeed',
-            description = "fThrownWeaponMaxSpeed_desc",
-            renderer = 'number',
-            default = 4000,
+            key = 'thrownSpeeds',
+            name = 'thrownSpeeds_name',
+            description = 'thrownSpeeds_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                minSpeed = 1000,
+                maxSpeed = 4000,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'minSpeed', 'maxSpeed' },
+                l10n = 'Bullseye',
+                min = {
+                    minSpeed = 0,
+                    maxSpeed = 0,
+                },
+            },
         },
     }
 }

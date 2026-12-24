@@ -99,7 +99,7 @@ local function hitHandler(attack)
         })
     end
 
-    local headshotVolume = settingsDamageMult.playHeadshotSFX
+    local headshotVolume = settingsDamageMult.headshotSFXVolume
     if headMod ~= 0 and headshotVolume ~= 0 then
         attack.attacker:sendEvent("Bullseye_PlayHeadshotSFX", headshotVolume)
     end
