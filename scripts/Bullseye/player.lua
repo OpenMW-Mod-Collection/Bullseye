@@ -12,6 +12,7 @@ local util = require("openmw.util")
 
 require("scripts.Bullseye.logic.ammo")
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
+local CombatTracker = require("scripts.Bullseye.utils.combatTracker")
 
 local settingsStats = settingsCache.new(storage.globalSection("SettingsBullseye_playerStats"), async)
 local settingsFatigue = settingsCache.new(storage.globalSection("SettingsBullseye_fatigue"), async)
@@ -38,6 +39,12 @@ local fatigueRates = {
     thrown         = "thrownFatigueDrainRate",
 }
 
+local focusPredicates = {
+    always = function() return true end,
+    outsideCombat = function() return not self.type.isInCombat(self) end,
+    disabled = function() return false end,
+}
+
 local focusState = {
     lastNormalTimeScale = nil,
     focusActive = false
@@ -56,6 +63,7 @@ local lastWeapon = self.type.getEquipment(self, self.type.EQUIPMENT_SLOT.Carried
 local lastWeaponType = lastWeapon
     and types.Weapon.objectIsInstance(lastWeapon)
     and lastWeapon.type.records[lastWeapon.recordId].type
+local combatTracker = CombatTracker.new()
 
 local movementEffect = {
     [movementStatuses.idling] = function() end,
@@ -111,14 +119,20 @@ end
 
 
 local function tryStartFocusState()
-    if settingsMarksmanFocus.marksmanFocusEnabled then
-        if not focusState.focusActive then
-            focusState.lastNormalTimeScale = core.getSimulationTimeScale()
-            local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.marksmanFocusMinTimescale) * (marksman.modified/100))
-            local focusTimeScale = util.clamp(uncappedTimescale,settingsMarksmanFocus.marksmanFocusMinTimescale, focusState.lastNormalTimeScale)
-            focusState.focusActive = true
-            core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
-        end
+    if not focusPredicates[settingsMarksmanFocus.mfMode]() then
+        return
+    end
+
+    if not focusState.focusActive then
+        focusState.lastNormalTimeScale = core.getSimulationTimeScale()
+        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.mfMinTimescale / 100) * (marksman.modified/100))
+        local focusTimeScale = util.clamp(
+            uncappedTimescale,
+            settingsMarksmanFocus.mfMinTimescale / 100,
+            focusState.lastNormalTimeScale
+        )
+        focusState.focusActive = true
+        core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
     end
 end
 
@@ -296,6 +310,7 @@ return {
         onLoad = onLoad,
     },
     eventHandlers = {
+        OMWMusicCombatTargetsChanged = combatTracker.onCombatTargetsChanged,
         Bullseye_PlayHeadshotSFX = playHeadshotSFX,
         Bullseye_hit = updateSkillBoost,
     }

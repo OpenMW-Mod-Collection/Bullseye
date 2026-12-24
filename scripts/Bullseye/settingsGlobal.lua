@@ -1,5 +1,8 @@
 ---@omw-context global
 local I = require("openmw.interfaces")
+local core = require("openmw.core")
+
+local arrowStickInstalled = core.contentFiles.has("ArrowStick.omwscripts")
 
 I.Settings.registerGroup {
     key = 'SettingsBullseye_playerStats',
@@ -37,20 +40,33 @@ I.Settings.registerGroup {
     order = 1,
     settings = {
         {
-            key = 'marksmanFocusEnabled',
-            name = 'marksmanFocusEnabled_name',
-            description = 'marksmanFocusEnabled_desc',
-            renderer = 'checkbox',
-            default = true,
+            key = 'mfMode',
+            name = 'mfMode_name',
+            description = 'mfMode_desc',
+            renderer = 'SuperSelect4',
+            default = "outsideCombat",
+            argument = {
+                items = {
+                    "always",
+                    "outsideCombat",
+                    "disabled"
+                },
+                l10n = "Bullseye",
+            }
         },
         {
-            key  = 'marksmanFocusMinTimescale',
-            name = 'marksmanFocusMinTimescale_name',
-            description = 'marksmanFocusMinTimescale_desc',
-            renderer = 'number',
-            default = 0.5,
-            min = 0.1,
-            max = 0.9
+            key  = 'mfMinTimescale',
+            name = 'mfMinTimescale_name',
+            description = 'mfMinTimescale_desc',
+            renderer = 'SuperSlider7',
+            default = 50,
+            argument = {
+                min = 1,
+                max = 100,
+                step = 1,
+                default = 50,
+                unit = "%",
+            }
         },
     }
 }
@@ -246,6 +262,9 @@ I.Settings.registerGroup {
             description = "nearHitAggroEnabled_desc",
             renderer = 'checkbox',
             default = true,
+            argument = {
+                disabled = arrowStickInstalled
+            }
         },
         {
             key  = 'aggroDistance',
@@ -254,6 +273,9 @@ I.Settings.registerGroup {
             renderer = 'number',
             default = 500,
             min = 0,
+            argument = {
+                disabled = arrowStickInstalled
+            }
         },
     }
 }

@@ -93,9 +93,10 @@ aggroDistance_desc: Distance from the actor within which a projectile impact cou
 
 marksmanFocus_groupName: "Marksman Focus"
 marksmanFocus_groupDesc: ""
-
-marksmanFocusEnabled_name: "Enable Marksman Focus"
-marksmanFocusEnabled_desc: "Slow down time proportionally to your marksman level when aiming a ranged attack."
-
-marksmanFocusMinTimescale_name: "Minimum focus time speed"
-marksmanFocusMinTimescale_desc: "Slowest time speed possible with maxxed out marksman skill. Min: 0.1, Max: 0.9. Defalt: 0.5"
+mfMode_name: "Marksman Focus Mode"
+mfMode_desc: "Slow down time proportionally to your marksman level when aiming a ranged attack."
+always: "Always"
+outsideCombat: "Only outside combat"
+never: "Never"
+mfMinTimescale_name: "Minimum Focus Time Speed"
+mfMinTimescale_desc: "Slowest time speed possible with maxxed out marksman skill."

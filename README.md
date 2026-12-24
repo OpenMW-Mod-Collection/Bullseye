@@ -133,4 +133,9 @@ blacklisted_models:
 **Axemagister** - Inspiration ([N'wah Shooter](https://www.nexusmods.com/morrowind/mods/49657))  
 **Merlord** - Inspiration ([Realistic Archery](https://www.nexusmods.com/morrowind/mods/51473))  
 **Cybvep** - Help with creature headshot whitelist
-**Oreman** - Chinese translation
+
+<div align="center">
+
+*Powered by [Super Settings Renderers](https://www.nexusmods.com/morrowind/mods/59673) and [Drop-in Utils](https://www.nexusmods.com/morrowind/mods/60374)*
+
+</div>

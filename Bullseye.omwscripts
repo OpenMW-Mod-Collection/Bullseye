@@ -1,3 +1,8 @@
+MENU: scripts/Bullseye/utils/multiInput.lua
+MENU: scripts/Bullseye/utils/multiSlider.lua
+MENU: scripts/Bullseye/utils/SuperSelect4.lua
+MENU: scripts/Bullseye/utils/SuperSlider7.lua
+
 MENU: scripts/Bullseye/settingsMenu.lua
 GLOBAL: scripts/Bullseye/settingsGlobal.lua
 
