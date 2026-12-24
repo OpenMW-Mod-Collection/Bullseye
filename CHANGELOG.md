@@ -7,7 +7,7 @@
 - Got rid of .omwaddon
 - Moved most GMST changes to the settings
 - Reworked marksman weapon fatigue drain calculation: bows and crossbows are based on the weapon's max damage and thrown weapons are based on their weight
-- Updated the settings page with new renderers and an Arrow Stick check
+- Updated the settings page with new settings, renderers and an Arrow Stick check
 
 ## 1.3.9
 

@@ -10,4 +10,4 @@ PLAYER: scripts/Bullseye/player.lua
 GLOBAL: scripts/Bullseye/global.lua
 LOAD: scripts/Bullseye/load.lua
 
-CUSTOM: scripts/Bullseye/actor.lua
+NPC, CREATURE: scripts/Bullseye/actor.lua

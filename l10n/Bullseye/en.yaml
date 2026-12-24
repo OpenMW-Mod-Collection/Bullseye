@@ -20,35 +20,45 @@ fatigue_groupDesc: |
   Affects only the Player!
 
   Most of these animations last around 1 second. If you have a mod that scales their playback speed, you might want to adjust the rates accordingly.
-bowDrawFatigueDrainRate_name: Bow Draw (fatigue/sec)
-bowDrawFatigueDrainRate_desc: Fatigue drained while drawing a bow.
-bowFatigueDrainDelay_name: Bow Hold Delay (sec)
-bowFatigueDrainDelay_desc: Delay before fatigue starts draining while holding a drawn bow.
-bowHoldFatigueDrainRate_name: Bow Hold (fatigue/sec)
-bowHoldFatigueDrainRate_desc: Fatigue drained while holding a fully drawn bow, after the delay.
-crossbowFatigueDrainRate_name: Crossbow Reload (fatigue/sec)
-crossbowFatigueDrainRate_desc: Fatigue drained while reloading a crossbow.
-thrownFatigueDrainRate_name: Throwing (fatigue/sec)
-thrownFatigueDrainRate_desc: Fatigue drained when throwing a throwing weapon.
+bowFatigue_name: Bow
+bowFatigue_desc: |
+  Draw and hold fatigue rates for bows.
+  Max Damage Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+drawRate: Bow Draw (fatigue/sec)
+holdDelay: Bow Hold Delay (sec)
+holdRate: Bow Hold (fatigue/sec)
+maxDamageFactor: Max Damage Factor
+crossbowFatigue_name: Crossbow
+crossbowFatigue_desc: |
+  Reload fatigue rate for crossbows.
+  Max Damage Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+reloadRate: Crossbow Reload (fatigue/sec)
+thrownFatigue_name: Thrown Weapons
+thrownFatigue_desc: |
+  Fatigue drained when throwing a throwing weapon.
+  Weapon Weight Factor is reserved for upcoming weapon-scaled fatigue calculations and has no effect yet.
+throwRate: Throwing (fatigue/sec)
+weightFactor: Weapon Weight Factor
 
 damageMult_groupName: Damage Multiplier
 damageMult_groupDesc: |
-  Affects only the Player!
+  Affects only the Player attacks!
 
   Final damage multiplier formula is as follows:
 
   BaseMult + DistanceMult + HeadshotMult
 baseMult_name: Base Multiplier
-defaultDmgMinDistance_name: Mult Falloff Distance
-defaultDmgMinDistance_desc: >
-  Distance below which the damage multiplier begins decreasing.
-  For reference, the River Odai is around 1000 units long.
-defaultDmgMaxDistance_name: Mult Increase Distance
-defaultDmgMaxDistance_desc: Distance after which the damage multiplier begins increasing.
-distanceDamageFalloff_name: Mult Falloff per 1000 Units
-distanceDamageFalloff_desc: Multiplier decrease for every 1000 units below the falloff distance.
-distanceDamageBuildup_name: Mult Increase per 1000 Units
-distanceDamageBuildup_desc: Multiplier increase for every 1000 units beyond the increase distance.
+distanceThresholds_name: Distance Thresholds
+distanceThresholds_desc: |
+  Distance below which the damage multiplier begins decreasing or increasing.
+
+  For reference, the River Odai in Balmora is around 1000 units long.
+falloffDistance: Mult Falloff
+increaseDistance: Mult Increase
+distanceRates_name: Distance Rates per 1000 Units
+distanceRates_desc: Multiplier change for every 1000 units below the falloff distance and beyond the increase distance.
+falloffRate: Mult Falloff
+increaseRate: Mult Increase
 headshotMultiplier_name: Headshot Multiplier
 headshotMultiplier_desc: |
   Head is considered to be the top 85% of the actor bounding box.
@@ -61,8 +71,10 @@ headshotMultiplier_desc: |
   - Some special white- and blacklisted cases where it made sense
   
   General rule of thumb: if actor's head is in the upper part of the bounding box, it likely can be headshotted.
-maxTotalMult_name: Max Total Mult
-minTotalMult_name: Min Total Mult
+totalMultBounds_name: Total Multiplier Bounds
+totalMultBounds_desc: Lower and upper limits applied to the final damage multiplier.
+maxTotalMult: Max
+minTotalMult: Min
 xpMod_name: Scale XP Gain with Damage Multiplier 
 xpMod_desc: |
   If enabled, your damage multiplier will also scale Marksman XP gain by the same amount.
@@ -78,8 +90,11 @@ ammoRetrieval_groupName: Projectile Retrieval
 ammoRetrieval_groupDesc: >
   Controls how often projectiles are stored in the victim's inventory.
   Overrides the vanilla behavior.
-ammoRetrievalChance_name: Arrow and Bolt Retrieval Chance
-thrownRetrievalChance_name: Thrown Weapon Retrieval Chance
+retrievalChances_name: Retrieval Chance
+retrievalChances_desc: Chance for each projectile type to stick into the victim and be stored in their inventory.
+arrows: Arrows
+bolts: Bolts
+thrown: Thrown
 retrieveEnchantedProjectiles_name: Retrieve Enchanted Projectiles
 retrieveEnchantedProjectiles_desc: In vanilla they cannot be retrieved.
 
@@ -95,8 +110,19 @@ marksmanFocus_groupName: "Marksman Focus"
 marksmanFocus_groupDesc: ""
 mfMode_name: "Marksman Focus Mode"
 mfMode_desc: "Slow down time proportionally to your marksman level when aiming a ranged attack."
-always: "Always"
+always: "Always enabled"
 outsideCombat: "Only outside combat"
-never: "Never"
+disabled: "Disabled"
 mfMinTimescale_name: "Minimum Focus Time Speed"
 mfMinTimescale_desc: "Slowest time speed possible with maxxed out marksman skill."
+
+
+GMSTs_groupName: GMSTs
+GMSTs_groupDesc: |
+  Overrides for Morrowind's internal GaMe SeTtings.
+
+  Changes will take effect after restarting the game.
+fProjectileMinSpeed_desc: Minimum arrow and bolt speed (units/sec). Vanilla is 400.
+fProjectileMaxSpeed_desc: Maximum arrow and bolt speed (units/sec). Vanilla is 3000.
+fThrownWeaponMinSpeed_desc: Minimum thrown weapon speed (units/sec). Vanilla is 300.
+fThrownWeaponMaxSpeed_desc: Maximum thrown weapon speed (units/sec). Vanilla is 1000.

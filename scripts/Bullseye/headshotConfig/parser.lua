@@ -7,7 +7,6 @@
 --   blacklisted_models:       # lowercase mesh stems - always overrides whitelisted_models
 --     - undeadwolf_2
 
-local types = require("openmw.types")
 local vfs = require("openmw.vfs")
 local markup = require("openmw.markup")
 
@@ -17,11 +16,6 @@ local markup = require("openmw.markup")
 
 local CONFIG_PREFIX = "scripts/Bullseye/headshotConfig/"
 
-local whitelistedCreatureTypes = {
-    [types.Creature.TYPE.Daedra]   = true,
-    [types.Creature.TYPE.Undead]   = true,
-    [types.Creature.TYPE.Humanoid] = true,
-}
 local whitelistedModels = {} -- [lowercase stem] = true
 local blacklistedModels = {} -- [lowercase stem] = true
 
@@ -66,26 +60,18 @@ loadConfig()
 -- Headshot logic
 -- ──────────────────────────────────────────────────────────────────────────────
 
-function Headshottable(actor)
-    if types.NPC.objectIsInstance(actor) then
-        return true
-    end
+local M = {}
 
+-- Returns true/false when the actor's model matches a YAML list, nil otherwise.
+function M.HeadshotModelOverride(actor)
     local victimRecord = actor.type.records[actor.recordId]
-
-    if victimRecord.canUseWeapons then
-        return true
-    end
-
     local stem = extractFileName(victimRecord.model):lower()
 
     if blacklistedModels[stem] then
         return false
     end
 
-    if whitelistedCreatureTypes[victimRecord.type] then
-        return true
-    end
-
-    return whitelistedModels[stem] or false
+    return whitelistedModels[stem] or nil
 end
+
+return M

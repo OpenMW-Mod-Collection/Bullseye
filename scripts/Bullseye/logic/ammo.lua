@@ -1,5 +1,5 @@
 ---@diagnostic disable: need-check-nil
----@omw-context player
+---@omw-context local | player
 local core = require("openmw.core")
 local I = require("openmw.interfaces")
 local self = require("openmw.self")
@@ -11,22 +11,35 @@ local settingsCache = require("scripts.Bullseye.utils.settingsCache")
 
 local settingsAmmoRetrieval = settingsCache.new(storage.globalSection("SettingsBullseye_ammoRetrieval"), async)
 
-function AmmoHandler(attack)
+local M = {}
+
+function M.AmmoHandler(attack)
     if not attack.successful
         or attack.sourceType ~= I.Combat.ATTACK_SOURCE_TYPES.Ranged
-        or not attack.ammo
+        or not attack.weapon
     then
         return
     end
 
-    local ammoRecord = types.Weapon.records[attack.ammo]
-    local retrieveEnchanted = settingsAmmoRetrieval.retrieveEnchantedProjectiles
     local isThrown = attack.weapon.id == "@0x0"
         -- HOW THE FUCK
         or attack.weapon.type.records[attack.weapon.recordId].type == attack.weapon.type.TYPE.MarksmanThrown
-    local retrievalChance = isThrown
-        and settingsAmmoRetrieval.thrownRetrievalChance
-        or settingsAmmoRetrieval.ammoRetrievalChance
+    local itemRecordId = isThrown and attack.weapon.recordId or attack.ammo
+    if not itemRecordId then
+        return
+    end
+
+    local ammoRecord = types.Weapon.records[itemRecordId]
+    local retrieveEnchanted = settingsAmmoRetrieval.retrieveEnchantedProjectiles
+    local chanceKey
+    if isThrown then
+        chanceKey = 'thrown'
+    elseif ammoRecord.type == types.Weapon.TYPE.Bolt then
+        chanceKey = 'bolts'
+    else
+        chanceKey = 'arrows'
+    end
+    local retrievalChance = settingsAmmoRetrieval.retrievalChances[chanceKey] / 100
 
     if math.random() > retrievalChance
         or (not retrieveEnchanted and ammoRecord.enchant)
@@ -36,6 +49,8 @@ function AmmoHandler(attack)
 
     core.sendGlobalEvent("Bullseye_retrieveAmmo", {
         actor = self,
-        itemRecordId = attack.ammo
+        itemRecordId = itemRecordId
     })
 end
+
+return M

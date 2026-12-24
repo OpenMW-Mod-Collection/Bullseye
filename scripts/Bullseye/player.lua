@@ -10,7 +10,7 @@ local types = require("openmw.types")
 local async = require("openmw.async")
 local util = require("openmw.util")
 
-require("scripts.Bullseye.logic.ammo")
+local AmmoHandler = require("scripts.Bullseye.logic.ammo").AmmoHandler
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
 local CombatTracker = require("scripts.Bullseye.utils.combatTracker")
 
@@ -32,11 +32,11 @@ local animStates = {
     thrown         = "thrown",
 }
 local fatigueRates = {
-    bowDraw        = "bowDrawFatigueDrainRate",
+    bowDraw        = { 'bowFatigue', 'drawRate' },
     bowHold        = nil, -- reserved for bowHoldTooLong timer
-    bowHoldTooLong = "bowHoldFatigueDrainRate",
-    crossbow       = "crossbowFatigueDrainRate",
-    thrown         = "thrownFatigueDrainRate",
+    bowHoldTooLong = { 'bowFatigue', 'holdRate' },
+    crossbow       = { 'crossbowFatigue', 'reloadRate' },
+    thrown         = { 'thrownFatigue', 'throwRate' },
 }
 
 local focusPredicates = {
@@ -76,7 +76,7 @@ local movementEffect = {
             debuff = math.min(targetMovementDamage, debuff)
             debuff = math.max(0, debuff)
         end
-        local newTarget      = math.max(0, targetMovementDamage + debuff * direction)
+        local newTarget = math.max(0, targetMovementDamage + debuff * direction)
         local actual         = newTarget - targetMovementDamage -- respects the clamp
         targetMovementDamage = newTarget
         marksman.damage      = marksman.damage + actual
@@ -150,8 +150,6 @@ end
 -- +-----------------+
 
 local function onUpdate(dt)
-    -- Re-enforce our damage contribution before the status transition check.
-    -- Runs every frame, so any heal from the previous frame is undone immediately.
     if marksman.damage < targetMovementDamage then
         marksman.damage = targetMovementDamage
     end
@@ -179,9 +177,9 @@ local function onUpdate(dt)
 
     -- drain fatigue stuff
     if eqWeaponType and eqWeaponType == lastWeaponType then
-        local rateKey = fatigueRates[currentAnimState]
-        if rateKey then
-            drainFatigue(dt, settingsFatigue[rateKey])
+        local rate = fatigueRates[currentAnimState]
+        if rate then
+            drainFatigue(dt, settingsFatigue[rate[1]][rate[2]])
         end
     else
         lastWeaponType = eqWeaponType
@@ -248,7 +246,7 @@ I.AnimationController.addTextKeyHandler("bowandarrow", function(_, key)
         bowHoldTimerId = bowHoldTimerId + 1
 
         time.newSimulationTimer(
-            settingsFatigue.bowFatigueDrainDelay,
+            settingsFatigue.bowFatigue.holdDelay,
             bowstringHeldTooLongCallback,
             bowHoldTimerId
         )

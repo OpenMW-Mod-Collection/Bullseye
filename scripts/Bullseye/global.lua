@@ -5,19 +5,19 @@ local storage = require("openmw.storage")
 local async = require("openmw.async")
 
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
-require("scripts.Bullseye.headshotConfig.parser")
+local headshotConfig = require("scripts.Bullseye.headshotConfig.parser")
 
 local settingsNearHit = settingsCache.new(storage.globalSection("SettingsBullseye_nearHit"), async)
-local actorScript = "scripts/Bullseye/actor.lua"
 
 local function onActorActive(actor)
-    if types.Player.objectIsInstance(actor)
-        or actor:hasScript(actorScript)
-    then
+    if types.Player.objectIsInstance(actor) then
         return
     end
 
-    actor:addScript(actorScript, { headshottable = Headshottable(actor) })
+    local headshottable = headshotConfig.HeadshotModelOverride(actor)
+    if headshottable ~= nil then
+        actor:sendEvent("Bullseye_setHeadshottable", { headshottable = headshottable })
+    end
 end
 
 local function retrieveAmmo(eventData)

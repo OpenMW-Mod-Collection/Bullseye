@@ -52,6 +52,7 @@ I.Settings.registerGroup {
                     "disabled"
                 },
                 l10n = "Bullseye",
+                width = 200,
             }
         },
         {
@@ -66,6 +67,9 @@ I.Settings.registerGroup {
                 step = 1,
                 default = 50,
                 unit = "%",
+                showDefaultMark = true,
+                showResetButton = true,
+                bottomRow = true,
             }
         },
     }
@@ -81,44 +85,65 @@ I.Settings.registerGroup {
     order  = 2,
     settings = {
         {
-            key = 'bowDrawFatigueDrainRate',
-            name = 'bowDrawFatigueDrainRate_name',
-            description = 'bowDrawFatigueDrainRate_desc',
-            renderer = 'number',
-            default = 10,
-            min = 0,
+            key = 'bowFatigue',
+            name = 'bowFatigue_name',
+            description = 'bowFatigue_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                drawRate = 10,
+                holdDelay = 1,
+                holdRate = 20,
+                maxDamageFactor = 0.1,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'drawRate', 'holdDelay', 'holdRate', 'maxDamageFactor' },
+                l10n = 'Bullseye',
+                min = {
+                    drawRate = 0,
+                    holdDelay = 0,
+                    holdRate = 0,
+                    maxDamageFactor = 0,
+                },
+            },
         },
         {
-            key = 'bowFatigueDrainDelay',
-            name = 'bowFatigueDrainDelay_name',
-            description = 'bowFatigueDrainDelay_desc',
-            renderer = 'number',
-            default = 1,
-            min = 0,
+            key = 'crossbowFatigue',
+            name = 'crossbowFatigue_name',
+            description = 'crossbowFatigue_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                reloadRate = 15,
+                maxDamageFactor = 0.1,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'reloadRate', 'maxDamageFactor' },
+                l10n = 'Bullseye',
+                min = {
+                    reloadRate = 0,
+                    maxDamageFactor = 0,
+                },
+            },
         },
         {
-            key = 'bowHoldFatigueDrainRate',
-            name = 'bowHoldFatigueDrainRate_name',
-            description = 'bowHoldFatigueDrainRate_desc',
-            renderer = 'number',
-            default = 20,
-            min = 0,
-        },
-        {
-            key = 'crossbowFatigueDrainRate',
-            name = 'crossbowFatigueDrainRate_name',
-            description = 'crossbowFatigueDrainRate_desc',
-            renderer = 'number',
-            default = 15,
-            min = 0,
-        },
-        {
-            key = 'thrownFatigueDrainRate',
-            name = 'thrownFatigueDrainRate_name',
-            description = 'thrownFatigueDrainRate_desc',
-            renderer = 'number',
-            default = 10,
-            min = 0,
+            key = 'thrownFatigue',
+            name = 'thrownFatigue_name',
+            description = 'thrownFatigue_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                throwRate = 10,
+                weightFactor = 0.1,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'throwRate', 'weightFactor' },
+                l10n = 'Bullseye',
+                min = {
+                    throwRate = 0,
+                    weightFactor = 0,
+                },
+            },
         },
     }
 }
@@ -139,34 +164,38 @@ I.Settings.registerGroup {
             default = 1,
         },
         {
-            key = 'defaultDmgMinDistance',
-            name = 'defaultDmgMinDistance_name',
-            description = "defaultDmgMinDistance_desc",
-            renderer = 'number',
-            default = 800,
-            min = 0,
+            key = 'distanceThresholds',
+            name = 'distanceThresholds_name',
+            description = 'distanceThresholds_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                falloffDistance = 800,
+                increaseDistance = 1500,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'falloffDistance', 'increaseDistance' },
+                l10n = 'Bullseye',
+                min = {
+                    falloffDistance = 0,
+                    increaseDistance = 0,
+                },
+            },
         },
         {
-            key = 'defaultDmgMaxDistance',
-            name = 'defaultDmgMaxDistance_name',
-            description = "defaultDmgMaxDistance_desc",
-            renderer = 'number',
-            default = 1500,
-            min = 0,
-        },
-        {
-            key = 'distanceDamageFalloff',
-            name = 'distanceDamageFalloff_name',
-            description = "distanceDamageFalloff_desc",
-            renderer = 'number',
-            default = 1,
-        },
-        {
-            key = 'distanceDamageBuildup',
-            name = 'distanceDamageBuildup_name',
-            description = "distanceDamageBuildup_desc",
-            renderer = 'number',
-            default = .25,
+            key = 'distanceRates',
+            name = 'distanceRates_name',
+            description = 'distanceRates_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                falloffRate = 1,
+                increaseRate = .25,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'falloffRate', 'increaseRate' },
+                l10n = 'Bullseye',
+            },
         },
         {
             key  = 'headshotMultiplier',
@@ -176,18 +205,23 @@ I.Settings.registerGroup {
             default = .5,
         },
         {
-            key  = 'maxTotalMult',
-            name = 'maxTotalMult_name',
-            renderer = 'number',
-            default = 3,
-            min = 0,
-        },
-        {
-            key  = 'minTotalMult',
-            name = 'minTotalMult_name',
-            renderer = 'number',
-            default = .25,
-            min = 0,
+            key = 'totalMultBounds',
+            name = 'totalMultBounds_name',
+            description = 'totalMultBounds_desc',
+            renderer = 'multiInput_V1',
+            default = {
+                maxTotalMult = 3,
+                minTotalMult = .25,
+            },
+            argument = {
+                mode = 'number',
+                keys = { 'maxTotalMult', 'minTotalMult' },
+                l10n = 'Bullseye',
+                min = {
+                    maxTotalMult = 0,
+                    minTotalMult = 0,
+                },
+            },
         },
         {
             key  = 'xpMod',
@@ -222,20 +256,35 @@ I.Settings.registerGroup {
     order = 4,
     settings = {
         {
-            key  = 'ammoRetrievalChance',
-            name = 'ammoRetrievalChance_name',
-            renderer = 'number',
-            default = .25,
-            min = 0,
-            max = 1,
-        },
-        {
-            key  = 'thrownRetrievalChance',
-            name = 'thrownRetrievalChance_name',
-            renderer = 'number',
-            default = .75,
-            min = 0,
-            max = 1,
+            key = 'retrievalChances',
+            name = 'retrievalChances_name',
+            description = 'retrievalChances_desc',
+            renderer = 'MultiSlider_V1',
+            default = {
+                arrows = 25,
+                bolts = 25,
+                thrown = 75,
+            },
+            argument = {
+                default = {
+                    arrows = 25,
+                    bolts = 25,
+                    thrown = 75,
+                },
+                keys = {
+                    'arrows',
+                    'bolts',
+                    'thrown'
+                },
+                l10n = 'Bullseye',
+                min = 0,
+                max = 100,
+                step = 1,
+                unit = "%",
+                showDefaultMark = true,
+                showResetButton = true,
+                tinyReset = true,
+            },
         },
         {
             key = 'retrieveEnchantedProjectiles',
@@ -248,13 +297,53 @@ I.Settings.registerGroup {
 }
 
 I.Settings.registerGroup {
+    key = 'SettingsBullseye_GMSTs',
+    page = 'Bullseye',
+    l10n = 'Bullseye',
+    name = 'GMSTs_groupName',
+    description = "GMSTs_groupDesc",
+    permanentStorage = true,
+    order = 5,
+    settings = {
+        {
+            key  = 'fProjectileMinSpeed',
+            name = 'fProjectileMinSpeed',
+            description = "fProjectileMinSpeed_desc",
+            renderer = 'number',
+            default = 1000,
+        },
+        {
+            key  = 'fProjectileMaxSpeed',
+            name = 'fProjectileMaxSpeed',
+            description = "fProjectileMaxSpeed_desc",
+            renderer = 'number',
+            default = 8000,
+        },
+        {
+            key  = 'fThrownWeaponMinSpeed',
+            name = 'fThrownWeaponMinSpeed',
+            description = "fThrownWeaponMinSpeed_desc",
+            renderer = 'number',
+            default = 1000,
+        },
+        {
+            key  = 'fThrownWeaponMaxSpeed',
+            name = 'fThrownWeaponMaxSpeed',
+            description = "fThrownWeaponMaxSpeed_desc",
+            renderer = 'number',
+            default = 4000,
+        },
+    }
+}
+
+I.Settings.registerGroup {
     key = 'SettingsBullseye_nearHit',
     page = 'Bullseye',
     l10n = 'Bullseye',
     name = 'nearHit_groupName',
     description = "nearHit_groupDesc",
     permanentStorage = true,
-    order = 5,
+    order = 6,
     settings = {
         {
             key = 'nearHitAggroEnabled',
@@ -279,4 +368,3 @@ I.Settings.registerGroup {
         },
     }
 }
-
