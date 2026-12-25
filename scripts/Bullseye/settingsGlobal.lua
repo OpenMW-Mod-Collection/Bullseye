@@ -89,20 +89,30 @@ I.Settings.registerGroup {
             description = 'bowFatigue_desc',
             renderer = 'multiInput_V1',
             default = {
-                drawRate = 10,
+                drawRate = 7.5,
                 holdDelay = 1,
                 holdRate = 20,
                 maxDamageFactor = 0.1,
+                maxExtraDrain = 5,
             },
             argument = {
                 mode = 'number',
-                keys = { 'drawRate', 'holdDelay', 'holdRate', 'maxDamageFactor' },
+                keys = {
+                    'drawRate',
+                    "SEPARATOR",
+                    'holdDelay',
+                    'holdRate',
+                    "SEPARATOR",
+                    'maxDamageFactor',
+                    'maxExtraDrain'
+                },
                 l10n = 'Bullseye',
                 min = {
                     drawRate = 0,
                     holdDelay = 0,
                     holdRate = 0,
                     maxDamageFactor = 0,
+                    maxExtraDrain = 0,
                 },
             },
         },
@@ -112,16 +122,23 @@ I.Settings.registerGroup {
             description = 'crossbowFatigue_desc',
             renderer = 'multiInput_V1',
             default = {
-                reloadRate = 15,
+                reloadRate = 12.5,
                 maxDamageFactor = 0.1,
+                maxExtraDrain = 5,
             },
             argument = {
                 mode = 'number',
-                keys = { 'reloadRate', 'maxDamageFactor' },
+                keys = {
+                    'reloadRate',
+                    "SEPARATOR",
+                    'maxDamageFactor',
+                    'maxExtraDrain'
+                },
                 l10n = 'Bullseye',
                 min = {
                     reloadRate = 0,
                     maxDamageFactor = 0,
+                    maxExtraDrain = 0,
                 },
             },
         },
@@ -131,16 +148,23 @@ I.Settings.registerGroup {
             description = 'thrownFatigue_desc',
             renderer = 'multiInput_V1',
             default = {
-                throwRate = 10,
-                weightFactor = 0.1,
+                throwRate = 5,
+                weightFactor = 2,
+                maxExtraDrain = 3,
             },
             argument = {
                 mode = 'number',
-                keys = { 'throwRate', 'weightFactor' },
+                keys = {
+                    'throwRate',
+                    "SEPARATOR",
+                    'weightFactor',
+                    'maxExtraDrain'
+                },
                 l10n = 'Bullseye',
                 min = {
                     throwRate = 0,
                     weightFactor = 0,
+                    maxExtraDrain = 0,
                 },
             },
         },
@@ -369,7 +393,7 @@ I.Settings.registerGroup {
             name = 'aggroDistance_name',
             description = "aggroDistance_desc",
             renderer = 'number',
-            default = 500,
+            default = 1500,
             min = 0,
             argument = {
                 disabled = arrowStickInstalled

@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-field
 ---@omw-context menu|player
 -- Part of Bor's Drop-in Utils project: https://github.com/OpenMW-Mod-Collection/DropinUtils
 local I = require("openmw.interfaces")

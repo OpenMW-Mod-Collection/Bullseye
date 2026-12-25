@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-field
+---@diagnostic disable: undefined-field, need-check-nil
 ---@omw-context player
 local self = require("openmw.self")
 local I = require("openmw.interfaces")
@@ -32,11 +32,11 @@ local animStates = {
     thrown         = "thrown",
 }
 local fatigueRates = {
-    bowDraw        = { 'bowFatigue', 'drawRate' },
+    bowDraw        = { group = 'bowFatigue',      rate = 'drawRate',   factor = 'maxDamageFactor', stat = 'chopMaxDamage' },
     bowHold        = nil, -- reserved for bowHoldTooLong timer
-    bowHoldTooLong = { 'bowFatigue', 'holdRate' },
-    crossbow       = { 'crossbowFatigue', 'reloadRate' },
-    thrown         = { 'thrownFatigue', 'throwRate' },
+    bowHoldTooLong = { group = 'bowFatigue',      rate = 'holdRate',   factor = 'maxDamageFactor', stat = 'chopMaxDamage' },
+    crossbow       = { group = 'crossbowFatigue', rate = 'reloadRate', factor = 'maxDamageFactor', stat = 'chopMaxDamage' },
+    thrown         = { group = 'thrownFatigue',   rate = 'throwRate',  factor = 'weightFactor',    stat = 'weight' },
 }
 local movementAffectedWeaponTypes = {
     [types.Weapon.TYPE.MarksmanBow]      = true,
@@ -177,8 +177,11 @@ local function onUpdate(dt)
     if eqWeaponType and eqWeaponType == lastWeaponType then
         local rate = fatigueRates[currentAnimState]
         if rate then
-            -- TODO: add weapon max damage or weight factor
-            drainFatigue(dt, settingsFatigue[rate[1]][rate[2]])
+            local group = settingsFatigue[rate.group]
+            local record = types.Weapon.records[eqWeapon.recordId]
+            local extraDrain = record[rate.stat] * group[rate.factor]
+            extraDrain = math.min(extraDrain, group.maxExtraDrain)
+            drainFatigue(dt, group[rate.rate] + extraDrain)
         end
     else
         lastWeaponType = eqWeaponType

@@ -8,6 +8,12 @@ Archers should control the battlefield through positioning and distance, while w
 
 ## Feature List
 
+Getting ahead of myself, the mod makes each marksman weapon type fill a different role depending on their strong and weak sides:
+
+- **Bows** are jacks of all trades, but masters of none
+- **Crossbows** are perfect for precision shots, but can easily be overwhelmed by a horde of enemies
+- **Throwing weapons** are your mid- to close-range means of defence. They might not scale with distance, but they're also not penalized for it
+
 ### Lua Mechanics
 
 **Combat Mechanics** _(affects only the player)_
@@ -20,10 +26,14 @@ Archers should control the battlefield through positioning and distance, while w
 
 **Fatigue System** _(affects only the player)_
 
+Did you notice that in vanilla marksman weapons don't really use any fatigue?
+
 - Bows drain fatigue when drawing the bowstring
 - Bows drain fatigue when holding the bowstring too long
 - Crossbows drain fatigue when reloading
+- Bows' and crossbows' fatigue drain scales with their max damage (how tight is the bowstring)
 - Throwing weapons drain fatigue when they are thrown
+- Throwing weapons' fatigue drain scales with their weight (how hard it is to yeet them)
 
 **Ammo Economy Rebalance**
 
@@ -34,11 +44,11 @@ Custom chance for ammunition to stick into the victim:
 
 **~~Bullet~~ Arrow Time**
 
-When out of combat, aiming slows down time based on your Marksman skill/
+When out of combat, aiming slows down time based on your Marksman skill.
 
 **AI Behavior** _(optional, requires [Arrow Stick](https://www.nexusmods.com/morrowind/mods/58299))_
 
-- Missed arrows can alert nearby hostile NPCs
+Missed arrows now can alert nearby hostile NPCs.
 
 And, of course, every value is configurable.
 

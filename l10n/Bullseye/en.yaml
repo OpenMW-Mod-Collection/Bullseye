@@ -21,18 +21,28 @@ fatigue_groupDesc: |
 
   Most of these animations last around 1 second. If you have a mod that scales their playback speed, you might want to adjust the rates accordingly.
 bowFatigue_name: Bow
-bowFatigue_desc: Draw and hold fatigue rates for drawing and holding bowstrings.
-drawRate: Bow Draw (fatigue/sec)
-holdDelay: Bow Hold Delay (sec)
-holdRate: Bow Hold (fatigue/sec)
+bowFatigue_desc: |
+  Bows drain a little bit of fatigue when drawn, have a brief grace period after which they start draining your fatigue quickly. Keeping a good rythm will reward you with low fatigue drain.
+
+  Grace period scales with Marskman Focus time slowdown.
+
+  The higher the bow's max damage is (the tighter the bowstring), the more fatigue it will drain. By default, the extra drain is capped to not exceed Daedric Bow's penalty.
+drawRate: Draw Drain (fatigue/sec)
+holdDelay: Grace Period (sec)
+holdRate: Hold Drain (fatigue/sec)
 maxDamageFactor: Max Damage Factor
+maxExtraDrain: Max Extra Drain
 crossbowFatigue_name: Crossbow
-crossbowFatigue_desc: >
-  Reload fatigue rate for realoading crossbows.
-  Holding them doesn't drain any fatigue.
-reloadRate: Crossbow Reload (fatigue/sec)
+crossbowFatigue_desc: |
+  Contrary to bows, crossbows can be aimed indefinitely for no fatigue cost. Instead, they drain your fatigue when reloading, making them great for harder to aim shots.
+
+  Extra fatigue drain based on max damage is applied the same as for bows.
+reloadRate: Reload Drain (fatigue/sec)
 thrownFatigue_name: Thrown Weapons
-thrownFatigue_desc: Fatigue drained when throwing a throwing weapon.
+thrownFatigue_desc: |
+  Thrown weapons drain fatigue when thrown. It's a consumable, but also a very reliable mid- to close-range marksman weapon. Since their damage doesn't scale with distance, it's also not penalized for it.
+
+  While they do little damage on their own, they usually don't weigh much - in vanilla they don't exceed 0.4 weight. But given their relatively low damage, expect to spam them quite a bit.
 throwRate: Throwing (fatigue/sec)
 weightFactor: Weapon Weight Factor
 
@@ -88,13 +98,13 @@ ammoRetrieval_groupName: Projectile Retrieval
 ammoRetrieval_groupDesc: >
   Controls how often projectiles are stored in the victim's inventory.
   Overrides the vanilla behavior.
-retrievalChances_name: Retrieval Chance
-retrievalChances_desc: Chance for each projectile type to stick into the victim and be stored in their inventory.
+retrievalChances_name: Ammo Retrieval Chance
+retrievalChances_desc: Chance for each ammo to stick into the victim and be stored in their inventory.
 arrows: Arrows
 bolts: Bolts
 thrown: Thrown
-retrieveEnchantedProjectiles_name: Retrieve Enchanted Projectiles
-retrieveEnchantedProjectiles_desc: In vanilla they cannot be retrieved.
+retrieveEnchantedProjectiles_name: Retrieve Enchanted Ammo
+retrieveEnchantedProjectiles_desc: In vanilla it cannot be retrieved.
 
 nearHit_groupName: Near Hit
 nearHit_groupDesc: Requires the Arrow Stick mod to be installed.
