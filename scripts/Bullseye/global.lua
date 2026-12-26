@@ -10,11 +10,11 @@ local headshotConfig = require("scripts.Bullseye.headshotConfig.parser")
 local settingsNearHit = settingsCache.new(storage.globalSection("SettingsBullseye_nearHit"), async)
 
 local function onActorActive(actor)
-    if types.Player.objectIsInstance(actor) then
+    if types.NPC.objectIsInstance(actor) then
         return
     end
 
-    local headshottable = headshotConfig.HeadshotModelOverride(actor)
+    local headshottable = headshotConfig.headshotModelOverride(actor)
     if headshottable ~= nil then
         actor:sendEvent("Bullseye_setHeadshottable", { headshottable = headshottable })
     end
@@ -54,8 +54,8 @@ return {
     },
     eventHandlers = {
         Bullseye_retrieveAmmo = retrieveAmmo,
+        Bullseye_changeTimeScaleForFocus = changeTimeScaleForFocus,
         -- requires Arrow Stick mod to work
         ArrowStick_PlaceNewArrow = arrowLanded,
-        Bullseye_changeTimeScaleForFocus = changeTimeScaleForFocus,
     }
 }

@@ -22,7 +22,7 @@ function M.isThrownWeapon(attack)
     return weaponRecord ~= nil and weaponRecord.type == types.Weapon.TYPE.MarksmanThrown
 end
 
-function M.AmmoHandler(attack)
+function M.ammoHandler(attack)
     if not attack.successful
         or attack.sourceType ~= I.Combat.ATTACK_SOURCE_TYPES.Ranged
         or not attack.weapon

@@ -63,7 +63,7 @@ loadConfig()
 local M = {}
 
 -- Returns true/false when the actor's model matches a YAML list, nil otherwise.
-function M.HeadshotModelOverride(actor)
+function M.headshotModelOverride(actor)
     local victimRecord = actor.type.records[actor.recordId]
     local stem = extractFileName(victimRecord.model):lower()
 

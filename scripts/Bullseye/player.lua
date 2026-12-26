@@ -10,9 +10,11 @@ local types = require("openmw.types")
 local async = require("openmw.async")
 local util = require("openmw.util")
 
-local AmmoHandler = require("scripts.Bullseye.logic.ammo").AmmoHandler
+local AmmoHandler = require("scripts.Bullseye.logic.ammo").ammoHandler
 local settingsCache = require("scripts.Bullseye.utils.settingsCache")
 local CombatTracker = require("scripts.Bullseye.utils.combatTracker")
+local spellIds = require("scripts.Bullseye.common")
+local migration = require("scripts.Bullseye.migration")
 
 local settingsStats = settingsCache.new(storage.globalSection("SettingsBullseye_playerStats"), async)
 local settingsFatigue = settingsCache.new(storage.globalSection("SettingsBullseye_fatigue"), async)
@@ -47,6 +49,11 @@ local focusPredicates = {
     focusMode_outsideCombat = function() return not self.type.isInCombat(self) end,
     focusMode_disabled = function() return false end,
 }
+local statusSpells = {
+    [movementStatuses.idling]   = nil,
+    [movementStatuses.moving]   = spellIds.MOVING_DEBUFF,
+    [movementStatuses.sneaking] = spellIds.SNEAKING_BUFF,
+}
 
 local focusState = {
     lastNormalTimeScale = nil,
@@ -55,13 +62,13 @@ local focusState = {
 
 local marksman = self.type.stats.skills.marksman(self)
 local fatigue = self.type.stats.dynamic.fatigue(self)
+local spells = types.Actor.spells(self)
 
 local lastMovementStatus = movementStatuses.idling
 local currMovementStatus = movementStatuses.idling
 local currentAnimState = nil
 local bowHoldTimerId = 0
 local lastDamageMult = 1
-local targetMovementDamage = 0
 local lastWeapon = self.type.getEquipment(self, self.type.EQUIPMENT_SLOT.CarriedRight)
 local lastWeaponType = lastWeapon
     and types.Weapon.objectIsInstance(lastWeapon)
@@ -69,44 +76,27 @@ local lastWeaponType = lastWeapon
 local combatTracker = CombatTracker.new()
 local skillUseHit = I.SkillProgression.SKILL_USE_TYPES.Weapon_SuccessfulHit
 
-local movementEffect = {
-    [movementStatuses.idling] = function() end,
-
-    [movementStatuses.moving] = function(direction)
-        local debuff = settingsStats.movementDebuff
-        if direction == -1 then
-            -- cap removal to what we actually applied so partial healing
-            -- in the last frame can't flip the stat into a net buff
-            debuff = math.min(targetMovementDamage, debuff)
-            debuff = math.max(0, debuff)
-        end
-        local newTarget = math.max(0, targetMovementDamage + debuff * direction)
-        local actual = newTarget - targetMovementDamage -- respects the clamp
-        targetMovementDamage = newTarget
-        marksman.damage = marksman.damage + actual
-    end,
-
-    [movementStatuses.sneaking] = function(direction)
-        marksman.modifier = marksman.modifier
-            + settingsStats.sneakBuff
-            * direction
-    end,
-}
+local function syncEffectSpells(spellId)
+    spells:remove(spellIds.MOVING_DEBUFF)
+    spells:remove(spellIds.SNEAKING_BUFF)
+    if spellId then
+        spells:add(spellId)
+    end
+end
 
 local function updateCurrentMovementStatus(weaponType)
     local stance = self.type.getStance(self)
     local weaponStance = stance == self.type.STANCE.Weapon
     if not weaponStance or not movementAffectedWeaponTypes[weaponType] then
-        currMovementStatus = movementStatuses.idling
-        return
+        return movementStatuses.idling
     end
 
     if self.controls.sneak then
-        currMovementStatus = movementStatuses.sneaking
+        return movementStatuses.sneaking
     elseif self.type.getCurrentSpeed(self) ~= 0 then
-        currMovementStatus = movementStatuses.moving
+        return movementStatuses.moving
     else
-        currMovementStatus = movementStatuses.idling
+        return movementStatuses.idling
     end
 end
 
@@ -148,21 +138,14 @@ end
 -- +-----------------+
 
 local function onUpdate(dt)
-    if marksman.damage < targetMovementDamage then
-        marksman.damage = targetMovementDamage
-    end
-
     local eqWeapon = self.type.getEquipment(self, self.type.EQUIPMENT_SLOT.CarriedRight)
     local eqIsWeapon = eqWeapon and types.Weapon.objectIsInstance(eqWeapon)
     local eqWeaponType = eqIsWeapon and eqWeapon.type.records[eqWeapon.recordId].type
 
     -- movement status stuff
-    if eqWeaponType then
-        updateCurrentMovementStatus(eqWeaponType)
-    end
+    currMovementStatus = updateCurrentMovementStatus(eqWeaponType)
     if lastMovementStatus ~= currMovementStatus then
-        movementEffect[lastMovementStatus](-1)
-        movementEffect[currMovementStatus](1)
+        syncEffectSpells(statusSpells[currMovementStatus])
         lastMovementStatus = currMovementStatus
     end
 
@@ -191,24 +174,23 @@ end
 
 local function onSave()
     return {
+        migrationVersion = migration.VERSION,
         latestMovementStatus = lastMovementStatus,
-        currMovementStatus = currMovementStatus,
-        targetMovementDamage = targetMovementDamage,
         lastDamageMult = lastDamageMult,
         focusState = focusState,
     }
 end
 
 local function onLoad(data)
-    if not data then return end
+    data = migration.migrate(data, marksman, settingsStats.sneakBuff)
     lastMovementStatus = data.latestMovementStatus or lastMovementStatus
-    currMovementStatus = data.currMovementStatus or currMovementStatus
-    targetMovementDamage = data.targetMovementDamage or targetMovementDamage
     lastDamageMult = data.lastDamageMult or lastDamageMult
     focusState = data.focusState or focusState
     if focusState.focusActive then
         tryEndFocusState()
     end
+    -- yeah, I'm not making the same mistake again
+    syncEffectSpells(statusSpells[currMovementStatus])
 end
 
 -- +------------+

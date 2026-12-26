@@ -106,7 +106,7 @@ local function hitHandler(attack)
     attack.attacker:sendEvent("Bullseye_hit", damageModifier)
 end
 
-I.Combat.addOnHitHandler(ammo.AmmoHandler)
+I.Combat.addOnHitHandler(ammo.ammoHandler)
 I.Combat.addOnHitHandler(hitHandler)
 
 return {

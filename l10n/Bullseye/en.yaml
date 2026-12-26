@@ -14,6 +14,8 @@ movementDebuff_name: Movement Penalty
 movementDebuff_desc: Marksman skill penalty applied while moving.
 sneakBuff_name: Sneaking Bonus
 sneakBuff_desc: Marksman skill bonus applied while sneaking. Overrides the movement penalty.
+spell_movementDebuff_name: Moving
+spell_sneakBuff_name: Sneaking
 
 fatigue_groupName: Fatigue
 fatigue_groupDesc: |
