@@ -20,6 +20,7 @@ local settingsStats = settingsCache.new(storage.globalSection("SettingsBullseye_
 local settingsFatigue = settingsCache.new(storage.globalSection("SettingsBullseye_fatigue"), async)
 local settingsDamageMult = settingsCache.new(storage.globalSection("SettingsBullseye_damageMult"), async)
 local settingsMarksmanFocus = settingsCache.new(storage.globalSection("SettingsBullseye_marksmanFocus"), async)
+local combatTracker = CombatTracker.new()
 
 local movementStatuses = {
     idling   = "idling",
@@ -46,7 +47,7 @@ local movementAffectedWeaponTypes = {
 }
 local focusPredicates = {
     focusMode_always = function() return true end,
-    focusMode_outsideCombat = function() return not self.type.isInCombat(self) end,
+    focusMode_outsideCombat = function() return not combatTracker.isInCombat(self) end,
     focusMode_disabled = function() return false end,
 }
 local statusSpells = {
@@ -56,7 +57,8 @@ local statusSpells = {
 }
 
 local focusState = {
-    lastNormalTimeScale = nil,
+    delta = nil,
+    appliedScale = nil,
     focusActive = false
 }
 
@@ -73,7 +75,6 @@ local lastWeapon = self.type.getEquipment(self, self.type.EQUIPMENT_SLOT.Carried
 local lastWeaponType = lastWeapon
     and types.Weapon.objectIsInstance(lastWeapon)
     and lastWeapon.type.records[lastWeapon.recordId].type
-local combatTracker = CombatTracker.new()
 local skillUseHit = I.SkillProgression.SKILL_USE_TYPES.Weapon_SuccessfulHit
 
 local function syncEffectSpells(spellId)
@@ -107,29 +108,33 @@ end
 
 
 local function tryStartFocusState()
-    if not focusPredicates[settingsMarksmanFocus.focusMode]() then
+    if focusState.focusActive or not focusPredicates[settingsMarksmanFocus.focusMode]() then
         return
     end
 
-    if not focusState.focusActive then
-        focusState.lastNormalTimeScale = core.getSimulationTimeScale()
-        local uncappedTimescale = 1 - ((1 - settingsMarksmanFocus.minFocusTimeScale / 100) * (marksman.modified / 100))
-        local focusTimeScale = util.clamp(
-            uncappedTimescale,
-            settingsMarksmanFocus.minFocusTimeScale / 100,
-            focusState.lastNormalTimeScale
-        )
-        focusState.focusActive = true
-        core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
-    end
+    local currentTimeScale = core.getSimulationTimeScale()
+    local minFactor = 1 - settingsMarksmanFocus.minFocusTimeScale / 100
+    local skillFactor = marksman.modified / 100
+    local uncappedTimescale = 1 - minFactor * skillFactor
+    local focusTimeScale = util.clamp(
+        uncappedTimescale,
+        settingsMarksmanFocus.minFocusTimeScale / 100,
+        currentTimeScale
+    )
+    focusState.delta = currentTimeScale - focusTimeScale
+    focusState.appliedScale = focusTimeScale
+    focusState.focusActive = true
+    core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", focusTimeScale)
 end
 
 local function tryEndFocusState()
-    if focusState.focusActive then
-        local restore = focusState.lastNormalTimeScale or 1
-        focusState.focusActive = false
-        core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", restore)
-    end
+    if not focusState.focusActive then return end
+    local restore = core.getSimulationTimeScale() + focusState.delta
+    focusState.focusActive = false
+    focusState.delta = nil
+    focusState.appliedScale = nil
+    focusState.lastNormalTimeScale = nil
+    core.sendGlobalEvent("Bullseye_changeTimeScaleForFocus", restore)
 end
 
 
@@ -207,7 +212,8 @@ end
 ---@type AmimKeyAction[]
 local animKeyActions = {
     bowandarrow = {
-        ["shoot attach"]     = { startFocus = true, state = animStates.bowDraw },
+        ["shoot attach"]     = { state = animStates.bowDraw },
+        ["shoot min attack"] = { startFocus = true },
         ["shoot max attack"] = { state = animStates.bowHold, holdTimer = true },
         ["shoot release"]    = { endFocus = true },
         ["shoot min hit"]    = { endFocus = true, clearState = true },

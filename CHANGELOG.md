@@ -8,6 +8,7 @@
 - Moved most GMST changes to the settings
 - Reworked marksman weapon fatigue drain calculation: bows and crossbows factor in the weapon's max damage and thrown weapons factor in their weight
 - Updated the settings page with new settings, renderers and an Arrow Stick check
+- Changed how the movement buffs are applied - now they are proper abilities
 
 ## 1.3.9
 

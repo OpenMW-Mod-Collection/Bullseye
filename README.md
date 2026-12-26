@@ -84,7 +84,9 @@ The detection list is mostly dynamic, so some modded creatures might produce fal
 
 Safe to install, update, or delete mid-playthrough.
 
-Compatible with any mods.
+Compatible with any marksman weapon mods.
+
+Time slowdown might raise issues with other mods that affect game speed in the same timeframe, but I'll try my best to fix them.
 
 ### Load order
 
